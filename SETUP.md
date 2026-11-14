@@ -26,7 +26,7 @@ Desenvolvimento e producao usam o mesmo nginx, com as mesmas rotas. A diferenca:
 3. **VS Code:** abra a pasta `conversa`, aperte `F1` e escolha **Dev Containers: Reopen in Container**. Na primeira vez demora alguns minutos. Quando ele conecta, o Vite sobe sozinho numa aba de terminal.
 4. **Acesse:** `https://SEU_IP`. Na propria maquina, `https://localhost` tambem funciona.
 
-Nao ha nada para configurar: banco, pepper das senhas, chave dos logins, credenciais do MinIO e segredo do TURN sao criados sozinhos na primeira subida. Anexos e chamadas usam o mesmo endereco que voce abriu no navegador.
+Nao ha nada para configurar: banco, pepper das senhas, chave dos logins, chave do Garage (onde ficam os anexos) e segredo do TURN sao criados sozinhos na primeira subida. Anexos e chamadas usam o mesmo endereco que voce abriu no navegador.
 
 ### Dia a dia
 
@@ -68,7 +68,9 @@ Fechar o VS Code para o Vite. Para parar os containers, `docker compose down` na
 
 3. **Subir:** duplo-clique em `bin\producao.bat`. Sobe tudo, com o nginx na porta 80.
 
-4. **Backup:** inclua os volumes `conversa-postgres` (banco), `conversa-minio` (anexos), `conversa-qdrant` (trechos da base de conhecimento; dá para refazer com "Reindexar tudo") e `conversa-dados` (pepper das senhas, credenciais do MinIO e segredo do TURN). Instalação antiga, com os volumes `pgdata` e `minio`: rode uma vez o `bin\renomear-volumes.bat` **antes** de subir a versão nova: ele copia os dados para os nomes novos, confere a cópia e apaga os antigos (se o volume novo já tiver dados, não copia e mantém o antigo). Sem o `conversa-dados`, nenhum login confere. Se as gravacoes das chamadas precisarem de copia, inclua tambem o `conversa-gravacoes` (veja [Gravacao das chamadas](#gravacao-das-chamadas)).
+   **Instalacao que usava o MinIO** (volume `conversa-minio`): os anexos passaram para o Garage. Depois de atualizar o repositorio, rode uma vez o `bin\migrar-minio-garage.bat`. Ele sobe o Garage, liga o MinIO antigo num container temporario, copia o bucket do parametro `s3_bucket` e confere com o `mc diff` que todo objeto chegou com o mesmo tamanho. Pode rodar de novo (so copia o que faltou), inclusive com o app ja no ar: o que foi enviado depois da troca nao atrapalha a conferencia. O volume `conversa-minio` fica; confira os anexos no app e apague com `docker volume rm conversa-minio`.
+
+4. **Backup:** inclua os volumes `conversa-postgres` (banco), `conversa-garage` (anexos), `conversa-qdrant` (trechos da base de conhecimento; dá para refazer com "Reindexar tudo") e `conversa-dados` (pepper das senhas, chave do Garage e segredo do TURN). Instalação antiga, com os volumes `pgdata` e `minio`: rode uma vez o `bin\renomear-volumes.bat` **antes** de subir a versão nova: ele copia os dados para os nomes novos, confere a cópia e apaga os antigos (se o volume novo já tiver dados, não copia e mantém o antigo). Sem o `conversa-dados`, nenhum login confere. Se as gravacoes das chamadas precisarem de copia, inclua tambem o `conversa-gravacoes` (veja [Gravacao das chamadas](#gravacao-das-chamadas)).
 
 ### nginx de borda
 
@@ -111,7 +113,8 @@ Rode num terminal na pasta `conversa`.
 |------|---------|
 | Ver o log da API | `docker compose logs -f api` |
 | Conectar um cliente ao banco | `127.0.0.1:5433`, usuario `postgres`, banco `conversa` (a 5432 fica livre para um PostgreSQL da maquina) |
-| Usuario e senha do console do MinIO (`http://localhost:9001`) | `docker exec minio cat /dados/minio-usuario /dados/minio-senha` |
+| Buckets e chaves do Garage (sem painel web: tudo pelo comando `garage`) | `docker exec garage garage bucket list`, `docker exec garage garage bucket info chat`, `docker exec garage garage key list` |
+| Chave de acesso do Garage (S3 em `http://127.0.0.1:3900`, regiao `us-east-1`) | `docker exec garage cat /dados/garage-chave /dados/garage-segredo` |
 | Parar tudo sem apagar dados | `docker compose down` |
 
 ## Testes
@@ -131,7 +134,7 @@ bun run test:cobertura
 Os testes chamam as rotas da API sem subir o servidor, e o WebSocket numa porta livre, com clientes de verdade. O que eles usam:
 
 - **Banco:** `conversa_teste`, no mesmo PostgreSQL (`127.0.0.1:5433`), apagado e recriado com as migracoes a cada execucao. O banco `conversa` nunca e tocado. Se a senha do PostgreSQL nao for a padrao, informe em `POSTGRES_PASSWORD`.
-- **MinIO:** o do Docker, com o bucket `conversa-teste`, criado no inicio e apagado no fim. As credenciais sao lidas do container por `docker exec` (ou informadas em `CONVERSA_TESTE_MINIO_USUARIO` e `CONVERSA_TESTE_MINIO_SENHA`). Os envios passam pelo nginx, como no navegador.
+- **Garage:** o do Docker, com o bucket `conversa-teste`, criado no inicio e apagado no fim. A chave e lida do container por `docker exec` (ou informada em `CONVERSA_TESTE_GARAGE_CHAVE` e `CONVERSA_TESTE_GARAGE_SEGREDO`). Os envios passam pelo nginx, como no navegador.
 - **Pasta de dados:** uma pasta temporaria no lugar do volume `/dados`, pela variavel `CONVERSA_DADOS`. O pepper e gerado nela.
 - **Push:** o envio ao Firebase e trocado por um falso, que so registra.
 - **Transcricao:** um transcritor falso, subido pelo proprio teste.

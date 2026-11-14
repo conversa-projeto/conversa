@@ -74,16 +74,16 @@ export function definirAmbiente() {
     password: textoAmbiente('CONVERSA_PASSWORD', ''),
   }
   configuracao.portaHttp = inteiroAmbiente('CONVERSA_PORTA_HTTP', 8080)
-  // Endereco do MinIO para chamadas do proprio servidor. O endereco que vai
+  // Endereco do Garage para chamadas do proprio servidor. O endereco que vai
   // para o navegador vem de cada requisicao.
-  configuracao.s3Interno = textoAmbiente('CONVERSA_S3_INTERNO', 'http://127.0.0.1:9000')
+  configuracao.s3Interno = textoAmbiente('CONVERSA_S3_INTERNO', 'http://127.0.0.1:3900')
   configuracao.qdrant.url = textoAmbiente('CONVERSA_QDRANT', 'http://127.0.0.1:6333')
   // Producao: porta publica da borda para o TURN, com TLS terminado la.
   // Vazio usa o coturn direto na 3478, como em desenvolvimento.
   configuracao.turnPorta = textoAmbiente('CONVERSA_TURN_PORTA', '').trim()
 }
 
-// Pasta dos segredos gerados na primeira execucao (pepper, credenciais do MinIO,
+// Pasta dos segredos gerados na primeira execucao (pepper, chave do Garage,
 // segredo do TURN). No Docker e o volume conversa-dados, em /dados. Os testes
 // apontam CONVERSA_DADOS para uma pasta temporaria.
 export function pastaDados() {
@@ -124,12 +124,12 @@ export async function resolverPepper(sql: Sql) {
   console.log(`ℹ  Pepper das senhas gerado em ${arquivo}. Inclua esse arquivo no backup: sem ele nenhum login confere.`)
 }
 
-// Usuario e senha do MinIO, gerados pelo container minio no mesmo volume do pepper.
-function lerCredencialMinio(nome: string) {
+// Chave de acesso do Garage, gerada pelo container garage no mesmo volume do pepper.
+function lerCredencialGarage(nome: string) {
   const arquivo = `${pastaDados()}/${nome}`
   const valor = existsSync(arquivo) ? readFileSync(arquivo, 'utf8').trim() : ''
   if (!valor) {
-    throw new Error(`Credencial do MinIO não encontrada em ${arquivo}. Ela é gerada pelo container minio ao iniciar.`)
+    throw new Error(`Credencial do Garage não encontrada em ${arquivo}. Ela é gerada pelo container garage ao iniciar.`)
   }
   return valor
 }
@@ -180,8 +180,8 @@ export async function carregarParametros(sql: Sql) {
     privateKey: valor('fcm_private_key'),
   }
   configuracao.s3 = {
-    accessKey: lerCredencialMinio('minio-usuario'),
-    secretKey: lerCredencialMinio('minio-senha'),
+    accessKey: lerCredencialGarage('garage-chave'),
+    secretKey: lerCredencialGarage('garage-segredo'),
     bucket: valor('s3_bucket'),
   }
   configuracao.turnForcarRelay = valor('turn_forcar_relay').trim() === '1'

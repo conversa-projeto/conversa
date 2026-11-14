@@ -2,7 +2,7 @@ import type { Sql } from './banco.ts'
 import { validarAcessoConversa } from './autorizacao.ts'
 import type { Consulta, Corpo } from './esquemas.ts'
 import { httpErrors } from './erros.ts'
-import { objetoExiste, urlPublica } from './minio.ts'
+import { objetoExiste, urlPublica } from './armazenamento.ts'
 
 // Status do upload: 0-Pendente, 1-Concluido, 2-Falhou
 interface AnexoObjeto {

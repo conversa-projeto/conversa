@@ -3,7 +3,7 @@ import { validarAcessoConversa, validarExclusaoMensagem } from './autorizacao.ts
 import { dataIso, excluir, inserir } from './comum.ts'
 import type { Corpo } from './esquemas.ts'
 import type { StatusTranscricao, TipoConteudo } from './tabelas.ts'
-import { urlPublica } from './minio.ts'
+import { urlPublica } from './armazenamento.ts'
 import { notificarNovaMensagemConversa, notificarStatusMensagens } from './notificacoes.ts'
 import { httpErrors } from './erros.ts'
 import { aoNovaMensagem } from './bots.ts'

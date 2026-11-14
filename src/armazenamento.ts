@@ -3,12 +3,13 @@ import { configuracao } from './configuracao.ts'
 import { origemPublica } from './contexto.ts'
 
 const REGIAO = 'us-east-1'
-// Caminho em que o Vite e o nginx repassam para o MinIO.
+// Caminho em que o Vite e o nginx repassam para o Garage.
 const PREFIXO = '/storage'
 
 let interno: Client | undefined
 
-// A regiao fixa evita que o cliente consulte o MinIO para descobri-la.
+// A regiao fixa evita que o cliente consulte o servidor para descobri-la. E a
+// mesma do s3_region do Garage (docker-compose.yml).
 function criarCliente(url: URL) {
   const useSSL = url.protocol === 'https:'
   return new Client({
@@ -22,14 +23,14 @@ function criarCliente(url: URL) {
   })
 }
 
-export function iniciarMinio() {
+export function iniciarArmazenamento() {
   interno = criarCliente(new URL(configuracao.s3Interno))
 }
 
 // URL entregue ao navegador, no mesmo endereco que ele usou para chamar a API.
 // Assim funciona por IP, localhost ou dominio sem configurar nada. O /storage
 // entra na URL mas fica fora da assinatura, porque o proxy o remove antes de
-// repassar ao MinIO.
+// repassar ao Garage.
 export async function urlPublica(metodo: 'GET' | 'PUT', chave: string, expiraSegundos: number) {
   const origem = origemPublica()
   if (!origem) {
@@ -81,16 +82,16 @@ export async function verificarBucketS3() {
   } catch (erro) {
     const codigo = (erro as { code?: string }).code ?? ''
     if (ERROS_CREDENCIAL.includes(codigo)) {
-      console.log('⚠  MinIO recusou as credenciais de /dados/minio-usuario e /dados/minio-senha! Anexos não vão funcionar!')
+      console.log('⚠  Garage recusou a chave de /dados/garage-chave e /dados/garage-segredo! Anexos não vão funcionar!')
     } else {
       const motivo = erro instanceof Error ? erro.message : String(erro)
-      console.log(`⚠  MinIO inacessível em "${s3Interno}" (${motivo})! Confira "CONVERSA_S3_INTERNO". Anexos não vão funcionar!`)
+      console.log(`⚠  Garage inacessível em "${s3Interno}" (${motivo})! Confira "CONVERSA_S3_INTERNO". Anexos não vão funcionar!`)
     }
     return
   }
   try {
     await interno.makeBucket(s3.bucket, REGIAO)
-    console.log(`ℹ  Bucket "${s3.bucket}" não existia no MinIO e foi criado.`)
+    console.log(`ℹ  Bucket "${s3.bucket}" não existia no Garage e foi criado.`)
   } catch (erro) {
     const motivo = erro instanceof Error ? erro.message : String(erro)
     console.log(`⚠  Bucket "${s3.bucket}" não existe e não pôde ser criado (${motivo})! Anexos não vão funcionar!`)

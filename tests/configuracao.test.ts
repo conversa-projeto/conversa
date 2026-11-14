@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Sql } from '../src/banco.ts'
 import { carregarParametros, configuracao, pastaDados, pastaGravacoes, resolverPepper } from '../src/configuracao.ts'
-import { iniciarMinio, verificarBucketS3 } from '../src/minio.ts'
+import { iniciarArmazenamento, verificarBucketS3 } from '../src/armazenamento.ts'
 import { chamar, usuariosComuns, type UsuarioTeste } from './api.ts'
 
 let ana: UsuarioTeste
@@ -26,7 +26,7 @@ function novaPasta(arquivos: Record<string, string> = {}) {
 afterEach(() => {
   process.env.CONVERSA_DADOS = pastaOriginal
   Object.assign(configuracao, structuredClone(original))
-  iniciarMinio()
+  iniciarArmazenamento()
   for (const pasta of pastas.splice(0)) rmSync(pasta, { recursive: true, force: true })
 })
 
@@ -113,8 +113,8 @@ describe('parâmetros', () => {
     ...valores,
   }).map(([nome, valor]) => ({ nome, valor }))
 
-  test('carrega os valores do banco e as credenciais do MinIO da pasta de dados', async () => {
-    novaPasta({ 'minio-usuario': 'usuario-minio', 'minio-senha': 'senha-minio' })
+  test('carrega os valores do banco e a chave do Garage da pasta de dados', async () => {
+    novaPasta({ 'garage-chave': 'chave-garage', 'garage-segredo': 'segredo-garage' })
     await capturarLog(() => carregarParametros(sqlFalso(todos({ turn_forcar_relay: '1' })).sql))
     expect(configuracao).toMatchObject({
       jwtKey: 'chave-existente',
@@ -122,36 +122,36 @@ describe('parâmetros', () => {
       transcritorIdioma: 'en',
       turnForcarRelay: true,
       gravacaoDias: 30,
-      s3: { accessKey: 'usuario-minio', secretKey: 'senha-minio', bucket: 'chat' },
+      s3: { accessKey: 'chave-garage', secretKey: 'segredo-garage', bucket: 'chat' },
     })
   })
 
   test.each([['0', 0], ['365', 365]])('dias das gravações %p', async (texto, dias) => {
-    novaPasta({ 'minio-usuario': 'u', 'minio-senha': 's' })
+    novaPasta({ 'garage-chave': 'u', 'garage-segredo': 's' })
     await capturarLog(() => carregarParametros(sqlFalso(todos({ gravacao_dias: texto })).sql))
     expect(configuracao.gravacaoDias).toBe(dias)
   })
 
   test.each([[''], ['-1'], ['1.5'], ['noventa']])('dias das gravações inválido (%p) fica em 90, com aviso', async (texto) => {
-    novaPasta({ 'minio-usuario': 'u', 'minio-senha': 's' })
+    novaPasta({ 'garage-chave': 'u', 'garage-segredo': 's' })
     const log = await capturarLog(() => carregarParametros(sqlFalso(todos({ gravacao_dias: texto })).sql))
     expect(configuracao.gravacaoDias).toBe(90)
     expect(log).toContain('"gravacao_dias" inválido')
   })
 
   test('parâmetro faltando impede a inicialização', async () => {
-    novaPasta({ 'minio-usuario': 'u', 'minio-senha': 's' })
+    novaPasta({ 'garage-chave': 'u', 'garage-segredo': 's' })
     const semTranscritor = todos().filter((p) => p.nome !== 'transcritor_url')
     await expect(carregarParametros(sqlFalso(semTranscritor).sql)).rejects.toThrow('"transcritor_url" não configurado')
   })
 
-  test('credencial do MinIO ausente impede a inicialização', async () => {
-    novaPasta({ 'minio-usuario': 'u' })
-    await expect(carregarParametros(sqlFalso(todos()).sql)).rejects.toThrow('Credencial do MinIO não encontrada')
+  test('credencial do Garage ausente impede a inicialização', async () => {
+    novaPasta({ 'garage-chave': 'u' })
+    await expect(carregarParametros(sqlFalso(todos()).sql)).rejects.toThrow('Credencial do Garage não encontrada')
   })
 
   test.each([[''], ['S3RV1D0R_4P1_C0NV3R54']])('chave dos logins vazia ou a pública (%p) é trocada por uma aleatória', async (chave) => {
-    novaPasta({ 'minio-usuario': 'u', 'minio-senha': 's' })
+    novaPasta({ 'garage-chave': 'u', 'garage-segredo': 's' })
     const { sql, consultas } = sqlFalso(todos({ jwt_token: chave }))
     const log = await capturarLog(() => carregarParametros(sql))
     expect(configuracao.jwtKey).not.toBe(chave)
@@ -161,7 +161,7 @@ describe('parâmetros', () => {
   })
 
   test('avisa o que está desligado: push, anexos e transcrição', async () => {
-    novaPasta({ 'minio-usuario': 'u', 'minio-senha': 's' })
+    novaPasta({ 'garage-chave': 'u', 'garage-segredo': 's' })
     const log = await capturarLog(() => carregarParametros(sqlFalso(todos({ fcm_project_id: '', s3_bucket: '', transcritor_url: '' })).sql))
     expect(log).toContain('FCM não vão funcionar')
     expect(log).toContain('Anexos não vão funcionar')
@@ -196,27 +196,27 @@ describe('servidores ICE com o segredo do TURN', () => {
   })
 })
 
-describe('verificação do bucket no MinIO', () => {
+describe('verificação do bucket no Garage', () => {
   test('credenciais recusadas geram aviso, sem derrubar a inicialização', async () => {
     configuracao.s3 = { ...configuracao.s3, secretKey: 'senha-errada' }
-    iniciarMinio()
-    expect(await capturarLog(() => verificarBucketS3())).toContain('MinIO recusou as credenciais')
+    iniciarArmazenamento()
+    expect(await capturarLog(() => verificarBucketS3())).toContain('Garage recusou a chave')
   })
 
-  test('MinIO fora do ar gera aviso', async () => {
+  test('Garage fora do ar gera aviso', async () => {
     configuracao.s3Interno = 'http://127.0.0.1:1'
-    iniciarMinio()
-    expect(await capturarLog(() => verificarBucketS3())).toContain('MinIO inacessível')
+    iniciarArmazenamento()
+    expect(await capturarLog(() => verificarBucketS3())).toContain('Garage inacessível')
   })
 
   test('bucket inexistente é criado; nome inválido gera aviso', async () => {
     const bucket = `conversa-teste-novo-${Date.now()}`
     configuracao.s3 = { ...configuracao.s3, bucket }
-    iniciarMinio()
-    expect(await capturarLog(() => verificarBucketS3())).toContain(`Bucket "${bucket}" não existia no MinIO e foi criado`)
+    iniciarArmazenamento()
+    expect(await capturarLog(() => verificarBucketS3())).toContain(`Bucket "${bucket}" não existia no Garage e foi criado`)
     configuracao.s3 = { ...configuracao.s3, bucket: 'Nome_Invalido' }
-    iniciarMinio()
-    expect(await capturarLog(() => verificarBucketS3())).toMatch(/não existe e não pôde ser criado|MinIO inacessível/)
+    iniciarArmazenamento()
+    expect(await capturarLog(() => verificarBucketS3())).toMatch(/não existe e não pôde ser criado|Garage inacessível/)
     // remove o bucket criado
     const { Client } = await import('minio')
     const url = new URL(configuracao.s3Interno)
@@ -225,7 +225,7 @@ describe('verificação do bucket no MinIO', () => {
 
   test('sem bucket configurado não verifica nada', async () => {
     configuracao.s3 = { ...configuracao.s3, bucket: ' ' }
-    iniciarMinio()
+    iniciarArmazenamento()
     expect(await capturarLog(() => verificarBucketS3())).toBe('')
   })
 })

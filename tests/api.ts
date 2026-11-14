@@ -18,7 +18,7 @@ export async function chamar(metodo: string, caminho: string, { token, corpo, co
   for (const [nome, valor] of Object.entries(consulta ?? {})) {
     url.searchParams.set(nome, String(valor))
   }
-  // Host como o navegador manda: a API monta com ele os endereços do MinIO,
+  // Host como o navegador manda: a API monta com ele os endereços do Garage,
   // que passam pelo nginx em https://localhost/storage.
   const headers: Record<string, string> = { host: url.host }
   if (token) headers.authorization = `Bearer ${token}`
@@ -86,7 +86,7 @@ export function noBanco<T>(operacao: (sql: Sql) => Promise<T>) {
   return comUsuario(0, operacao)
 }
 
-// --- Anexos, com envio de verdade ao MinIO pelo nginx, como o navegador faz ---
+// --- Anexos, com envio de verdade ao Garage pelo nginx, como o navegador faz ---
 
 export async function enviarAnexo(quem: UsuarioTeste, conteudo: string | Uint8Array<ArrayBuffer>, tipo = 3, nome = 'arquivo.txt') {
   const bytes = typeof conteudo === 'string' ? new TextEncoder().encode(conteudo) : conteudo
@@ -96,7 +96,7 @@ export async function enviarAnexo(quem: UsuarioTeste, conteudo: string | Uint8Ar
   if (pedido.status !== 200) throw new Error(`anexo falhou: ${JSON.stringify(pedido.dados)}`)
   if (!pedido.dados.existe) {
     const envio = await fetch(pedido.dados.upload_url, { method: 'PUT', body: bytes, tls: { rejectUnauthorized: false } })
-    if (!envio.ok) throw new Error(`upload ao MinIO falhou: ${envio.status} ${await envio.text()}`)
+    if (!envio.ok) throw new Error(`upload ao Garage falhou: ${envio.status} ${await envio.text()}`)
   }
   return { identificador, pedido: pedido.dados }
 }

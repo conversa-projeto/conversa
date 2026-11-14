@@ -1,8 +1,8 @@
 // Carregado antes dos testes (bunfig.toml). Recria o banco conversa_teste do
-// zero, aplica as migracoes, prepara um bucket de teste no MinIO e deixa a
+// zero, aplica as migracoes, prepara um bucket de teste no Garage e deixa a
 // conexao pronta para a API.
 //
-// Usa o PostgreSQL e o MinIO do Docker (127.0.0.1:5433 e 127.0.0.1:9000). O
+// Usa o PostgreSQL e o Garage do Docker (127.0.0.1:5433 e 127.0.0.1:3900). O
 // nome do banco e do bucket sao fixos de proposito: nunca vem de variavel de
 // ambiente, para os testes jamais apagarem os dados da aplicacao.
 import { afterAll, mock } from 'bun:test'
@@ -26,7 +26,7 @@ mock.module('firebase-admin/messaging', () => ({
 const { comUsuario, encerrarBanco, garantirBanco, iniciarBanco } = await import('../src/banco.ts')
 const { carregarParametros, configuracao, definirAmbiente, resolverPepper } = await import('../src/configuracao.ts')
 const { executarMigracoes } = await import('../src/migracoes.ts')
-const { iniciarMinio, verificarBucketS3 } = await import('../src/minio.ts')
+const { iniciarArmazenamento, verificarBucketS3 } = await import('../src/armazenamento.ts')
 const { Client } = await import('minio')
 const { custoBcrypt } = await import('../src/senha.ts')
 
@@ -37,7 +37,7 @@ custoBcrypt.valor = 4
 process.env.CONVERSA_SERVER ??= '127.0.0.1'
 process.env.CONVERSA_PORT ??= '5433'
 process.env.CONVERSA_PASSWORD ??= process.env.POSTGRES_PASSWORD ?? 'root'
-process.env.CONVERSA_S3_INTERNO ??= 'http://127.0.0.1:9000'
+process.env.CONVERSA_S3_INTERNO ??= 'http://127.0.0.1:3900'
 definirAmbiente()
 configuracao.banco.database = BANCO_TESTE
 
@@ -60,26 +60,26 @@ console.log = () => {}
 await executarMigracoes()
 console.log = log
 
-// Usuario e senha do MinIO ficam no volume do container; fora do Docker, lidos
-// por docker exec (ou informados em CONVERSA_TESTE_MINIO_USUARIO e _SENHA).
-function credencialMinio(arquivo: string, variavel: string) {
+// A chave do Garage fica no volume do container; fora do Docker, lida por
+// docker exec (ou informada em CONVERSA_TESTE_GARAGE_CHAVE e _SEGREDO).
+function credencialGarage(arquivo: string, variavel: string) {
   const informada = process.env[variavel]?.trim()
   if (informada) return informada
-  const leitura = Bun.spawnSync(['docker', 'exec', 'minio', 'cat', `/dados/${arquivo}`])
+  const leitura = Bun.spawnSync(['docker', 'exec', 'garage', 'cat', `/dados/${arquivo}`])
   const valor = leitura.stdout.toString().trim()
-  if (!valor) throw new Error(`Credencial do MinIO não encontrada: o container "minio" está no ar? (${leitura.stderr.toString().trim()})`)
+  if (!valor) throw new Error(`Credencial do Garage não encontrada: o container "garage" está no ar? (${leitura.stderr.toString().trim()})`)
   return valor
 }
 
 // Pasta de dados temporaria no lugar do volume /dados: o pepper e gerado nela e
-// as credenciais do MinIO sao copiadas para ela. Assim a configuracao e
+// a chave do Garage e copiada para ela. Assim a configuracao e
 // carregada pelo mesmo caminho do servidor (resolverPepper e carregarParametros).
 const pastaTeste = mkdtempSync(join(tmpdir(), 'conversa-dados-'))
 process.env.CONVERSA_DADOS = pastaTeste
 // Gravacoes das chamadas: a limpeza periodica olha so esta pasta vazia
 process.env.CONVERSA_GRAVACOES = join(pastaTeste, 'gravacoes')
-writeFileSync(join(pastaTeste, 'minio-usuario'), credencialMinio('minio-usuario', 'CONVERSA_TESTE_MINIO_USUARIO'))
-writeFileSync(join(pastaTeste, 'minio-senha'), credencialMinio('minio-senha', 'CONVERSA_TESTE_MINIO_SENHA'))
+writeFileSync(join(pastaTeste, 'garage-chave'), credencialGarage('garage-chave', 'CONVERSA_TESTE_GARAGE_CHAVE'))
+writeFileSync(join(pastaTeste, 'garage-segredo'), credencialGarage('garage-segredo', 'CONVERSA_TESTE_GARAGE_SEGREDO'))
 
 console.log = () => {}
 await comUsuario(0, async (sql) => {
@@ -87,7 +87,7 @@ await comUsuario(0, async (sql) => {
   await resolverPepper(sql)
   await carregarParametros(sql)
 })
-iniciarMinio()
+iniciarArmazenamento()
 await verificarBucketS3()
 console.log = log
 
@@ -97,16 +97,16 @@ configuracao.fcm = { projectId: 'teste', clientEmail: 'teste@teste.test', privat
 afterAll(async () => {
   // Apaga o bucket de teste com tudo o que os testes enviaram
   const url = new URL(configuracao.s3Interno)
-  const minio = new Client({
+  const s3 = new Client({
     endPoint: url.hostname, port: Number(url.port), useSSL: false, region: 'us-east-1',
     accessKey: configuracao.s3.accessKey, secretKey: configuracao.s3.secretKey,
   })
   const objetos: string[] = []
-  for await (const objeto of minio.listObjectsV2(BUCKET_TESTE, '', true)) {
+  for await (const objeto of s3.listObjectsV2(BUCKET_TESTE, '', true)) {
     if (objeto.name) objetos.push(objeto.name)
   }
-  if (objetos.length) await minio.removeObjects(BUCKET_TESTE, objetos)
-  await minio.removeBucket(BUCKET_TESTE)
+  if (objetos.length) await s3.removeObjects(BUCKET_TESTE, objetos)
+  await s3.removeBucket(BUCKET_TESTE)
   await encerrarBanco()
   rmSync(pastaTeste, { recursive: true, force: true })
 })

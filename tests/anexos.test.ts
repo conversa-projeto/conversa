@@ -42,7 +42,7 @@ describe('envio e leitura', () => {
     expect(nao.dados).toEqual({ existe: false })
   })
 
-  test('sem o arquivo no MinIO, confirmar e pedir o endereço são recusados', async () => {
+  test('sem o arquivo no Garage, confirmar e pedir o endereço são recusados', async () => {
     const identificador = new Bun.CryptoHasher('sha256').update(unico('nunca enviado')).digest('hex')
     await chamar('PUT', '/anexo', { token: ana.token, corpo: { identificador, tipo: 3, nome: 'x.txt', extensao: 'txt', tamanho: 5 } })
     expect((await chamar('POST', '/anexo/confirmar', { token: ana.token, consulta: { identificador } })).status).toBe(400)
@@ -59,7 +59,7 @@ describe('envio e leitura', () => {
     expect(dados.error).toBe('Upload falhou')
   })
 
-  test('endereço de anexo sem confirmação é liberado quando o arquivo já está no MinIO', async () => {
+  test('endereço de anexo sem confirmação é liberado quando o arquivo já está no Garage', async () => {
     const { identificador } = await enviarAnexo(ana, unico('sem confirmar'))
     expect((await chamar('GET', '/anexo', { token: ana.token, consulta: { identificador } })).status).toBe(200)
     const [anexo] = await noBanco((sql) => sql<{ upload_status: number }[]>`select upload_status from anexo where identificador = ${identificador}`)

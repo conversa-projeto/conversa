@@ -24,7 +24,7 @@ import * as transcricoes from './transcricoes.ts'
 import * as usuarios from './usuarios.ts'
 
 // Executa em nome do usuario do token, numa conexao com app.usuario_id definido
-// e com o endereco publico da requisicao guardado para as URLs do MinIO.
+// e com o endereco publico da requisicao guardado para as URLs do Garage.
 function comoUsuario<T>(contexto: { request: Request; usuario: number }, operacao: (sql: Sql, usuario: number) => Promise<T>) {
   const { request, usuario } = contexto
   return comOrigemPublica(request, () => comUsuario(usuario, (sql) => operacao(sql, usuario)))

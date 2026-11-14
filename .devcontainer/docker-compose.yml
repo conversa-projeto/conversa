@@ -1,6 +1,6 @@
 # Container de desenvolvimento, usado pelo .devcontainer/devcontainer.json.
 # Projeto separado do compose principal, mas nas mesmas redes, para o Vite
-# alcancar api, minio e mediamtx pelo nome.
+# alcancar api, garage e mediamtx pelo nome.
 
 name: conversa-dev
 

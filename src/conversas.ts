@@ -3,7 +3,7 @@ import { validarAcessoConversa, validarRemocaoConversaUsuario } from './autoriza
 import { alterar, excluir, inserir } from './comum.ts'
 import { httpErrors } from './erros.ts'
 import type { Corpo } from './esquemas.ts'
-import { urlPublica } from './minio.ts'
+import { urlPublica } from './armazenamento.ts'
 import { CodigoPermissao, validarPermissao } from './permissoes.ts'
 import type { ConversaUsuario, TipoConversa } from './tabelas.ts'
 import { notificarMembrosConversa } from './notificacoes.ts'

@@ -2,7 +2,7 @@ import { criarApp } from './app.ts'
 import { comUsuario, encerrarBanco, garantirBanco, iniciarBanco } from './banco.ts'
 import { carregarParametros, configuracao, definirAmbiente, resolverPepper } from './configuracao.ts'
 import { executarMigracoes } from './migracoes.ts'
-import { iniciarMinio, verificarBucketS3 } from './minio.ts'
+import { iniciarArmazenamento, verificarBucketS3 } from './armazenamento.ts'
 import { iniciarTarefas } from './tarefas.ts'
 
 definirAmbiente()
@@ -24,7 +24,7 @@ try {
 }
 
 await comUsuario(0, carregarParametros)
-iniciarMinio()
+iniciarArmazenamento()
 await verificarBucketS3()
 
 // O token de login e assinado com o parametro jwt_token, carregado acima.

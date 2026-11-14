@@ -85,7 +85,7 @@ describe('variáveis de ambiente', () => {
 })
 
 describe('verificação de uploads pendentes', () => {
-  test('confirma o anexo cujo arquivo já está no MinIO e marca como falho o que passou do prazo', async () => {
+  test('confirma o anexo cujo arquivo já está no Garage e marca como falho o que passou do prazo', async () => {
     const { identificador: enviado } = await enviarAnexo(ana, `pendente ${crypto.randomUUID()}`)
     const naoEnviado = new Bun.CryptoHasher('sha256').update(crypto.randomUUID()).digest('hex')
     await chamar('PUT', '/anexo', { token: ana.token, corpo: { identificador: naoEnviado, tipo: 3, nome: 'n.txt', extensao: 'txt', tamanho: 1 } })

@@ -6,7 +6,7 @@ let ana: UsuarioTeste, bruno: UsuarioTeste, carla: UsuarioTeste
 beforeAll(async () => ({ ana, bruno, carla } = await usuariosComuns()))
 
 // Áudio numa conversa, com o anexo gravado direto no banco: para as regras de
-// permissão basta o registro, sem o arquivo no MinIO.
+// permissão basta o registro, sem o arquivo no Garage.
 async function audioNaConversa(conversa: number, tipo = 5) {
   const identificador = crypto.randomUUID().replaceAll('-', '').padEnd(64, '0')
   await noBanco((sql) => sql`
@@ -97,7 +97,7 @@ describe('transcrição de ponta a ponta, com um transcritor falso', () => {
     }
     throw new Error('transcrição não terminou')
   }
-  // Áudio enviado de verdade ao MinIO: a API lê o arquivo de lá para mandar ao transcritor.
+  // Áudio enviado de verdade ao Garage: a API lê o arquivo de lá para mandar ao transcritor.
   async function audioDeVerdade(conteudo: string) {
     const conversa = await criarConversa(ana, [bruno])
     const { identificador } = await enviarAnexo(ana, conteudo, 5, 'gravacao.webm')

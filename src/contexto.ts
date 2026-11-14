@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 
 // Endereco que o navegador usou para chamar a API, como https://192.168.0.10,
-// guardado durante a requisicao. As URLs do MinIO e do TURN sao montadas com
+// guardado durante a requisicao. As URLs do Garage e do TURN sao montadas com
 // ele, entao funcionam por IP, localhost ou dominio sem configurar nada.
 const origem = new AsyncLocalStorage<string>()
 

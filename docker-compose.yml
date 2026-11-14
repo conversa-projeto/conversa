@@ -13,14 +13,14 @@
 # borda, e entrega bin/web.
 #
 # Segredos gerados na primeira execucao, no volume conversa-dados: pepper das
-# senhas, credenciais do MinIO e segredo do TURN. Esse volume precisa entrar
+# senhas, chave do Garage (armazenamento dos anexos) e segredo do TURN. Esse volume precisa entrar
 # no backup junto com o banco: sem o pepper nenhum login confere.
 #
 # Portas publicadas so em 127.0.0.1, exceto o nginx e o TURN na 3478 (UDP e
 # TCP), que precisam ser alcancados por navegadores de fora.
 #
 # A senha do PostgreSQL pode ser trocada num arquivo .env ao lado deste
-# (POSTGRES_PASSWORD). As credenciais do MinIO sao geradas, veja o servico.
+# (POSTGRES_PASSWORD). A chave do Garage e gerada, veja o servico.
 
 name: conversa
 
@@ -45,35 +45,61 @@ services:
       timeout: 3s
       retries: 20
 
-  # Usuario e senha do MinIO sao gerados aleatorios na primeira vez e ficam em
-  # /dados, no volume conversa-dados, que a API tambem le. Depois so sao lidos.
-  # O dono uid 1000 e o usuario da API (bun em desenvolvimento, conversa em
-  # producao), que tambem grava o pepper ali.
-  minio:
-    image: quay.io/minio/minio
-    container_name: minio
+  # Armazenamento dos anexos (S3), num no so. A chave de acesso (garage-chave e
+  # garage-segredo) e o segredo interno do Garage (garage-rpc) sao gerados na
+  # primeira vez em /dados, no volume conversa-dados, que a API tambem le. O
+  # dono uid 1000 e o usuario da API (bun em desenvolvimento, conversa em
+  # producao), que tambem grava o pepper ali. A chave pode criar buckets: a API
+  # cria o do parametro s3_bucket se ele nao existir. Fica pronto (healthcheck)
+  # so depois dessa permissao. Administracao pelo comando garage dentro do
+  # container (docker exec garage garage bucket list, por exemplo).
+  # Os anexos que estavam no MinIO passam para ca com o bin\migrar-minio-garage.bat.
+  garage:
+    build: ./bin/garage
+    image: conversa-garage
+    container_name: garage
     restart: always
     entrypoint:
       - /bin/sh
       - -c
       - |
         set -e
-        mkdir -p /dados
-        [ -s /dados/minio-usuario ] || head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n' > /dados/minio-usuario
-        [ -s /dados/minio-senha ] || head -c 32 /dev/urandom | base64 | tr -d '+/=\n' > /dados/minio-senha
-        chown 1000:1000 /dados /dados/minio-usuario /dados/minio-senha
-        chmod 600 /dados/minio-usuario /dados/minio-senha
-        export MINIO_ROOT_USER="$$(cat /dados/minio-usuario)"
-        export MINIO_ROOT_PASSWORD="$$(cat /dados/minio-senha)"
-        exec /usr/bin/docker-entrypoint.sh minio server /data --console-address ":9001"
+        mkdir -p /dados /var/lib/garage/meta /var/lib/garage/dados
+        [ -s /dados/garage-rpc ] || head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /dados/garage-rpc
+        [ -s /dados/garage-chave ] || printf 'GK%s' "$$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')" > /dados/garage-chave
+        [ -s /dados/garage-segredo ] || head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /dados/garage-segredo
+        chown 1000:1000 /dados /dados/garage-chave /dados/garage-segredo
+        chmod 600 /dados/garage-rpc /dados/garage-chave /dados/garage-segredo
+        printf '%s\n' \
+          'metadata_dir = "/var/lib/garage/meta"' \
+          'data_dir = "/var/lib/garage/dados"' \
+          'db_engine = "sqlite"' \
+          'replication_factor = 1' \
+          'rpc_bind_addr = "[::]:3901"' \
+          'rpc_public_addr = "127.0.0.1:3901"' \
+          "rpc_secret = \"$$(cat /dados/garage-rpc)\"" \
+          '[s3_api]' \
+          's3_region = "us-east-1"' \
+          'api_bind_addr = "[::]:3900"' > /etc/garage.toml
+        export GARAGE_DEFAULT_ACCESS_KEY="$$(cat /dados/garage-chave)"
+        export GARAGE_DEFAULT_SECRET_KEY="$$(cat /dados/garage-segredo)"
+        rm -f /tmp/pronto
+        garage server --single-node --default-access-key &
+        servidor=$$!
+        trap 'kill -TERM $$servidor' TERM INT
+        until garage key allow --create-bucket "$$GARAGE_DEFAULT_ACCESS_KEY" > /dev/null 2>&1; do
+          kill -0 $$servidor
+          sleep 1
+        done
+        touch /tmp/pronto
+        wait $$servidor
     ports:
-      - "127.0.0.1:9000:9000"
-      - "127.0.0.1:9001:9001"
+      - "127.0.0.1:3900:3900"
     volumes:
-      - minio:/data
+      - garage:/var/lib/garage
       - dados:/dados
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD", "test", "-f", "/tmp/pronto"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -155,8 +181,8 @@ services:
       CONVERSA_DATABASE: ${CONVERSA_DATABASE:-conversa}
       CONVERSA_USERNAME: postgres
       CONVERSA_PASSWORD: ${POSTGRES_PASSWORD:-root}
-      # Chamadas do servidor ao MinIO vao direto pela rede do Docker.
-      CONVERSA_S3_INTERNO: http://minio:9000
+      # Chamadas do servidor ao Garage vao direto pela rede do Docker.
+      CONVERSA_S3_INTERNO: http://garage:3900
       # Base de conhecimento dos bots
       CONVERSA_QDRANT: http://qdrant:6333
       # Producao: porta publica da borda para o TURN, com TLS terminado la.
@@ -172,7 +198,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      minio:
+      garage:
         condition: service_healthy
       qdrant:
         condition: service_started
@@ -194,7 +220,7 @@ services:
       - ./bin/web:/usr/share/nginx/html:ro
     depends_on:
       - api
-      - minio
+      - garage
       - mediamtx
     networks:
       - default
@@ -210,11 +236,13 @@ networks:
 # Nomes fixos, todos com o prefixo conversa-. Os antigos pgdata e minio (dos
 # setup-*.bat) passam para conversa-postgres e conversa-minio com o
 # bin\renomear-volumes.bat, que copia os dados, confere e apaga os antigos.
+# O conversa-minio (do MinIO, que saiu) nao e mais usado: o
+# bin\migrar-minio-garage.bat copia os anexos dele para o conversa-garage.
 volumes:
   postgres:
     name: conversa-postgres
-  minio:
-    name: conversa-minio
+  garage:
+    name: conversa-garage
   dados:
     name: conversa-dados
   gravacoes:

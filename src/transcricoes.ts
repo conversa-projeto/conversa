@@ -1,7 +1,7 @@
 import { comUsuario, type Sql } from './banco.ts'
 import { configuracao } from './configuracao.ts'
 import { httpErrors } from './erros.ts'
-import { lerObjeto } from './minio.ts'
+import { lerObjeto } from './armazenamento.ts'
 import type { StatusTranscricao } from './tabelas.ts'
 
 

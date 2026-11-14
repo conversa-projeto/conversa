@@ -2,7 +2,7 @@ import { comUsuario } from './banco.ts'
 import { configuracao, pastaGravacoes } from './configuracao.ts'
 import { apagarGravacoesVencidas } from './gravacoes.ts'
 import { notificarMensagemAgendada } from './mensagens.ts'
-import { objetoExiste } from './minio.ts'
+import { objetoExiste } from './armazenamento.ts'
 
 // Mensagem notificada fica lembrada por 10 minutos, mais que o intervalo, para
 // nao notificar duas vezes. A consulta tambem so olha os ultimos 10 minutos:
@@ -44,7 +44,7 @@ async function notificarAgendadas() {
 }
 
 // Confirma uploads que o cliente nao confirmou. Depois de 15 minutos sem o
-// arquivo no MinIO, marca como falho.
+// arquivo no Garage, marca como falho.
 async function verificarAnexosPendentes() {
   await comUsuario(0, async (sql) => {
     const pendentes = await sql<{ id: number; objeto: string; minutos: number }[]>`
