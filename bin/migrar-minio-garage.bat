@@ -13,8 +13,8 @@ rem mc mirror e confere com o mc diff: todo objeto do MinIO precisa estar no
 rem Garage com o mesmo tamanho (o que so existe no Garage, enviado depois da
 rem troca, nao conta).
 rem Pode rodar de novo: o mirror pula o que ja foi copiado e traz so o que
-rem faltou. O volume conversa-minio nao e apagado: confira os anexos no app e
-rem apague a mao, com o comando mostrado no fim.
+rem faltou. No fim, o volume conversa-minio so e apagado depois de Enter:
+rem confira os anexos no app antes, ou feche a janela para manter o volume.
 rem
 rem Banco diferente do padrao: set CONVERSA_DATABASE=nome antes de rodar.
 
@@ -55,9 +55,16 @@ docker exec %TEMPORARIO% sh -c "set -e; mc alias set antigo http://127.0.0.1:900
 
 docker rm -f %TEMPORARIO% >nul 2>&1
 echo.
-echo Pronto: os anexos estao no Garage. Confira alguns no app e, depois,
-echo apague o volume do MinIO com:
-echo     docker volume rm conversa-minio
+echo Pronto: os anexos estao no Garage.
+echo.
+echo Agora o volume conversa-minio, com os anexos do MinIO, pode ser apagado.
+echo Antes, confira alguns anexos no app. Apagado, ele nao volta.
+echo.
+echo Pressione Enter para apagar o volume conversa-minio e continuar,
+echo ou feche esta janela para manter o volume.
+set /p "CONTINUAR="
+docker volume rm conversa-minio >nul || (echo Nao foi possivel apagar o volume conversa-minio: confira a mensagem acima. & pause & exit /b 1)
+echo Volume conversa-minio apagado.
 pause
 exit /b 0
 
