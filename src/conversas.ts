@@ -7,7 +7,7 @@ import { urlPublica } from './armazenamento.ts'
 import { CodigoPermissao, validarPermissao } from './permissoes.ts'
 import type { ConversaUsuario, TipoConversa } from './tabelas.ts'
 import { notificarMembrosConversa } from './notificacoes.ts'
-import { presencaVisivel, TipoMensagemSocket } from './websocket.ts'
+import { notificarConversa, presencaVisivel, TipoMensagemSocket } from './websocket.ts'
 
 // Troca avatar_objeto por avatar_url assinada, no fim do objeto.
 export async function comAvatarUrl<T extends { avatar_objeto: string | null }>({ avatar_objeto, ...linha }: T): Promise<Omit<T, 'avatar_objeto'> & { avatar_url: string | null }> {
@@ -40,6 +40,8 @@ export interface MembroConversa {
   usuario_id: number
   nome: string
   avatar_objeto: string | null
+  // Quem criou a conversa (conversa.criado_por): no grupo, remove os outros
+  criador: boolean
 }
 
 export async function incluirConversa(sql: Sql, usuario: number, corpo: Corpo<'incluirConversa'>) {
@@ -238,7 +240,10 @@ export async function membrosConversa(sql: Sql, usuario: number, conversa: numbe
          , cu.usuario_id
          , u.nome
          , a.objeto as avatar_objeto
+         , coalesce(c.criado_por = cu.usuario_id, false) as criador
       from conversa_usuario as cu
+     inner join conversa as c
+        on c.id = cu.conversa_id
      inner join usuario as u
         on u.id = cu.usuario_id
       left join anexo as a
@@ -271,9 +276,16 @@ export async function avisarAtividade(sql: Sql, usuario: number, conversa: numbe
   await notificarMembrosConversa(sql, conversa, usuario, tipo)
 }
 
+// Quem sai e quem é removido: os que ficam e quem foi removido recarregam a
+// lista (tipo 40, como ao adicionar). No grupo, o criador remove os outros.
 export async function excluirMembro(sql: Sql, usuario: number, conversaUsuario: number) {
-  await validarRemocaoConversaUsuario(sql, usuario, conversaUsuario)
-  return excluir(sql, 'conversa_usuario', conversaUsuario)
+  const vinculo = await validarRemocaoConversaUsuario(sql, usuario, conversaUsuario)
+  const excluido = await excluir(sql, 'conversa_usuario', conversaUsuario)
+  await notificarMembrosConversa(sql, vinculo.conversa_id, usuario, TipoMensagemSocket.ConversaNova)
+  if (vinculo.usuario_id !== usuario) {
+    notificarConversa(vinculo.conversa_id, usuario, vinculo.usuario_id, TipoMensagemSocket.ConversaNova)
+  }
+  return excluido
 }
 
 // Membros com a conversa aberta agora, para quem acabou de abri-la (depois

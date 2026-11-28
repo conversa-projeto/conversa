@@ -14,15 +14,28 @@ export async function validarAcessoConversa(sql: Sql, usuario: number, conversa:
   }
 }
 
-// Regra atual: so auto-remocao. Admin de grupo via conversa.criado_por fica para depois.
+// Cada um sai quando quiser; no grupo, quem o criou (conversa.criado_por)
+// remove os outros enquanto for membro. Devolve o vinculo a remover.
 export async function validarRemocaoConversaUsuario(sql: Sql, usuario: number, conversaUsuario: number) {
   if (usuario <= 0 || conversaUsuario <= 0) {
     throw acessoNegado()
   }
-  const [linha] = await sql`select 1 from conversa_usuario where id = ${conversaUsuario} and usuario_id = ${usuario}`
-  if (!linha) {
+  const [vinculo] = await sql<{ conversa_id: number; usuario_id: number; tipo: number; criado_por: number | null; membro: boolean }[]>`
+    select cu.conversa_id
+         , cu.usuario_id
+         , c.tipo
+         , c.criado_por
+         , exists (select 1 from conversa_usuario eu where eu.conversa_id = cu.conversa_id and eu.usuario_id = ${usuario}) as membro
+      from conversa_usuario cu
+      join conversa c on c.id = cu.conversa_id
+     where cu.id = ${conversaUsuario}`
+  if (!vinculo || !vinculo.membro) {
     throw acessoNegado()
   }
+  if (vinculo.usuario_id !== usuario && (vinculo.tipo !== 2 || vinculo.criado_por !== usuario)) {
+    throw httpErrors.forbidden('Só quem criou o grupo remove outros participantes.')
+  }
+  return { conversa_id: vinculo.conversa_id, usuario_id: vinculo.usuario_id }
 }
 
 // Bloqueia exclusao quando algum destinatario ja recebeu a mensagem. Agendadas

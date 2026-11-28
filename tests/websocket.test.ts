@@ -238,6 +238,17 @@ describe('eventos chegam só a quem participa', () => {
     const conversa = await criarConversa(ana, [bruno])
     await doBruno.esperar((e) => e.tipo === 40 && e.conversa_id === conversa)
   })
+
+  test('participante removido: ele e quem fica recebem o aviso (tipo 40)', async () => {
+    const conversa = await criarConversa(ana, [bruno, carla])
+    const doBruno = await conectar(bruno)
+    const daCarla = await conectar(carla)
+    const membros = (await chamar('GET', '/conversa/usuarios', { token: ana.token, consulta: { conversa } })).dados as { id: number; usuario_id: number }[]
+    const vinculo = membros.find((m) => m.usuario_id === bruno.id)!.id
+    expect((await chamar('DELETE', '/conversa/usuario', { token: ana.token, consulta: { id: vinculo } })).status).toBe(200)
+    await doBruno.esperar((e) => e.tipo === 40 && e.conversa_id === conversa && e.usuario_id === ana.id)
+    await daCarla.esperar((e) => e.tipo === 40 && e.conversa_id === conversa && e.usuario_id === ana.id)
+  })
 })
 
 describe('contatos', () => {

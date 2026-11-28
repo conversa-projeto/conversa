@@ -133,6 +133,46 @@ describe('sair da conversa', () => {
     const vinculoDaAna = await vinculoDe(bruno, conversa, ana)
     expect((await chamar('DELETE', '/conversa/usuario', { token: bruno.token, consulta: { id: vinculoDaAna } })).status).toBe(403)
   })
+
+  test('no grupo, quem criou remove outro participante, que deixa de enviar', async () => {
+    const conversa = await criarConversa(ana, [bruno, carla])
+    const resposta = await chamar('DELETE', '/conversa/usuario', { token: ana.token, consulta: { id: await vinculoDe(ana, conversa, bruno) } })
+    expect(resposta.status).toBe(200)
+    expect(resposta.dados).toMatchObject({ conversa_id: conversa, usuario_id: bruno.id })
+    expect((await enviarTexto(bruno, conversa, 'ainda aqui?')).status).toBe(403)
+    const restantes = (await chamar('GET', '/conversa/usuarios', { token: carla.token, consulta: { conversa } })).dados as { usuario_id: number }[]
+    expect(restantes.map((m) => m.usuario_id).sort()).toEqual([ana.id, carla.id].sort())
+  })
+
+  test('no grupo, quem não criou não remove os outros, e a recusa diz por quê', async () => {
+    const conversa = await criarConversa(ana, [bruno, carla])
+    const resposta = await chamar('DELETE', '/conversa/usuario', { token: bruno.token, consulta: { id: await vinculoDe(bruno, conversa, carla) } })
+    expect(resposta.status).toBe(403)
+    expect(resposta.dados.error).toBe('Só quem criou o grupo remove outros participantes.')
+  })
+
+  test('na conversa direta, nem quem criou remove o outro', async () => {
+    const conversa = await criarConversa(ana, [bruno])
+    expect((await chamar('DELETE', '/conversa/usuario', { token: ana.token, consulta: { id: await vinculoDe(ana, conversa, bruno) } })).status).toBe(403)
+  })
+
+  test('quem criou e já saiu do grupo não remove mais ninguém', async () => {
+    const conversa = await criarConversa(ana, [bruno, carla])
+    const vinculoDaCarla = await vinculoDe(ana, conversa, carla)
+    await chamar('DELETE', '/conversa/usuario', { token: ana.token, consulta: { id: await vinculoDe(ana, conversa, ana) } })
+    expect((await chamar('DELETE', '/conversa/usuario', { token: ana.token, consulta: { id: vinculoDaCarla } })).status).toBe(403)
+  })
+
+  test('a lista de participantes marca quem criou; saindo, ninguém fica marcado', async () => {
+    const conversa = await criarConversa(ana, [bruno, carla])
+    const criadores = async () =>
+      ((await chamar('GET', '/conversa/usuarios', { token: bruno.token, consulta: { conversa } })).dados as { usuario_id: number; criador: boolean }[])
+        .filter((m) => m.criador)
+        .map((m) => m.usuario_id)
+    expect(await criadores()).toEqual([ana.id])
+    await chamar('DELETE', '/conversa/usuario', { token: ana.token, consulta: { id: await vinculoDe(ana, conversa, ana) } })
+    expect(await criadores()).toEqual([])
+  })
 })
 
 describe('ids inválidos nas checagens de acesso', () => {
