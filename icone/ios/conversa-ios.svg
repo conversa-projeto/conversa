@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" >
+  <defs>
+    <linearGradient id="c-fundo" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#2BB8F7"/><stop offset="1" stop-color="#0A4FA8"/>
+    </linearGradient>
+    <linearGradient id="c-balao" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#143A61"/><stop offset="1" stop-color="#071A2F"/>
+    </linearGradient>
+    <radialGradient id="c-brilho" cx="0.3" cy="0.05" r="0.9">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".22"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="c-corpo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#45BEF8"/><stop offset="1" stop-color="#1C8FE0"/>
+    </linearGradient>
+    <linearGradient id="c-asa" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#1478D6"/><stop offset="1" stop-color="#0757AD"/>
+    </linearGradient>
+    <linearGradient id="c-bico" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C7D5E3"/>
+    </linearGradient>
+    <clipPath id="c-clipCorpo"><path d="M300 420 C315 330 340 270 372 232 C355 222 338 214 322 212 C345 204 372 202 392 206 C378 190 352 170 338 155 C380 168 410 175 440 170 C520 150 620 150 680 185 C715 205 735 240 742 275 L660 470 C690 540 700 640 670 720 C630 810 520 865 390 865 L300 860 C280 700 280 560 300 420 Z"/></clipPath>
+    <clipPath id="c-clipAsa"><path d="M260 500 C300 440 370 420 430 425 C500 432 535 490 528 560 C520 680 440 800 300 880 C250 905 200 915 168 912 C190 820 205 700 230 580 C238 545 248 520 260 500 Z"/></clipPath>
+    <filter id="c-sombra" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#021024" flood-opacity=".45"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#c-fundo)"/>
+  <rect width="1024" height="1024" fill="url(#c-brilho)"/>
+  <g transform="translate(464 502) scale(1) translate(-512 -512)">
+  <path d="M820.0 673.2 A330 330 0 1 0 672.9 780.1 Q732.9 801.4 896.6 826.4 Q830.0 763.2 820.0 673.2 Z" fill="url(#c-balao)"/>
+  <g transform="translate(118 96) scale(0.8)">
+  <g filter="url(#c-sombra)">
+    <path d="M300 420 C315 330 340 270 372 232 C355 222 338 214 322 212 C345 204 372 202 392 206 C378 190 352 170 338 155 C380 168 410 175 440 170 C520 150 620 150 680 185 C715 205 735 240 742 275 L660 470 C690 540 700 640 670 720 C630 810 520 865 390 865 L300 860 C280 700 280 560 300 420 Z" fill="url(#c-corpo)"/>
+    <path d="M330 790 C470 820 610 770 705 650 L760 1000 L250 1000 Z" fill="#1580D2" clip-path="url(#c-clipCorpo)" opacity=".55"/>
+    <ellipse cx="578" cy="350" rx="90" ry="108" transform="rotate(-14 578 350)" fill="#FFFFFF"/>
+    <circle cx="584" cy="318" r="42" fill="#0A1E35"/>
+    <circle cx="598" cy="300" r="12" fill="#FFFFFF"/>
+    <path d="M640 426 C680 430 720 432 744 456 C734 482 700 492 662 494 C646 472 640 448 640 426 Z" fill="#2A4D72"/>
+    <path d="M640 412 C632 342 672 292 738 278 C792 300 816 362 808 422 C803 470 780 506 748 526 C752 500 750 472 744 456 C720 432 680 430 640 426 Z" fill="url(#c-bico)"/>
+    <path d="M260 500 C300 440 370 420 430 425 C500 432 535 490 528 560 C520 680 440 800 300 880 C250 905 200 915 168 912 C190 820 205 700 230 580 C238 545 248 520 260 500 Z" fill="url(#c-asa)"/>
+    <path d="M120 712 Q225 740 265 640 Q300 702 360 580 Q412 640 472 520 L620 500 L620 1000 L80 1000 Z" fill="#0A64C0" clip-path="url(#c-clipAsa)"/>
+    <path d="M120 832 Q220 852 255 762 Q296 816 352 702 Q404 760 462 648 L620 630 L620 1000 L80 1000 Z" fill="#054A98" clip-path="url(#c-clipAsa)"/>
+  </g></g></g>
+</svg>

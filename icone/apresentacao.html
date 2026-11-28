@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Conversa — ícone</title>
+<link rel="icon" href="web/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#F4F7FB; --card:#fff; --txt:#0A1E35; --sub:#5B6B7D; --borda:#E1E8F0; }
+  * { box-sizing:border-box }
+  body { margin:0; font:15px/1.5 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--txt) }
+  main { max-width:1100px; margin:0 auto; padding:40px 24px 80px }
+  h1 { font-size:28px; margin:0 0 4px } h2 { font-size:18px; margin:40px 0 4px }
+  p.sub { color:var(--sub); margin:0 0 16px }
+  .hero { display:flex; gap:40px; align-items:center; flex-wrap:wrap }
+  .hero img { width:300px; height:300px }
+  .grade { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start }
+  .card { background:var(--card); border:1px solid var(--borda); border-radius:14px; padding:18px; display:flex; flex-direction:column; align-items:center; gap:10px; min-width:140px }
+  .card small { color:var(--sub); text-align:center }
+  .escuro { background:#111821; border-color:#111821; color:#cfd8e3 } .escuro small { color:#8a99ab }
+  .ios img { border-radius:22.5% } .circ img { border-radius:50% }
+  .squir img { border-radius:32% }
+  .aba { display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--borda); border-radius:10px 10px 0 0; padding:8px 14px; font-size:13px; width:240px }
+  .barra { background:#DEE4EC; padding:8px 8px 0; border-radius:10px; width:270px }
+  .taskbar { background:#1c1f26; border-radius:10px; padding:10px 18px; display:flex; gap:18px; align-items:center }
+  .taskbar img { width:28px; height:28px } .taskbar .x { width:28px; height:28px; border-radius:6px; background:#3a3f4a }
+  .tela { width:260px; height:180px; border-radius:22px; padding:22px; display:grid; grid-template-columns:repeat(4,1fr); gap:16px; place-items:center; background:linear-gradient(160deg,#5b6fa6,#2a2f4a) }
+  .tela img, .tela .x { width:46px; height:46px } .tela .x { border-radius:22%; background:#ffffff33 }
+  .tela.android { background:linear-gradient(160deg,#cfd9c4,#8da38c) } .tela.android .x { border-radius:50% }
+  .tema { background:#d9e4f5; border-radius:50%; width:46px; height:46px; display:grid; place-items:center }
+  .tema img { width:46px; height:46px; filter:invert(18%) sepia(40%) saturate(900%) hue-rotate(185deg) }
+  code { background:#E8EEF5; padding:1px 6px; border-radius:6px; font-size:13px }
+  .cores { display:flex; flex-wrap:wrap; gap:10px }
+  .cor { width:110px; font-size:12px } .cor div { height:44px; border-radius:10px; border:1px solid #0001 }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ícone do Conversa</h1>
+  <p class="sub">O papagaio azul dentro do balão de conversa, refeito em vetor. Proposta de 2026-11-28 — nada commitado ainda.</p>
+
+  <section class="hero">
+    <img src="conversa-icone.svg" alt="Ícone completo">
+    <img src="conversa-marca.svg" alt="Marca sem fundo" style="background:#fff;border-radius:24px;border:1px solid var(--borda)">
+    <img src="conversa-papagaio.svg" alt="Só o papagaio" style="width:240px;height:260px">
+  </section>
+  <p class="sub">Completo · marca sem fundo · só o papagaio</p>
+
+  <h2>Antes → depois</h2>
+  <p class="sub">Referências encontradas nos repositórios e a versão nova.</p>
+  <div class="grade">
+    <div class="card"><img src="../../conversa-android-kotlin/app-legado/src/main/res/drawable/logo_conversa.png" width="140"><small>logo_conversa.png<br>(Android legado)</small></div>
+    <div class="card"><img src="../../conversa-web/public/logo.png" width="140"><small>logo.png<br>(web / desktop)</small></div>
+    <div class="card"><img src="conversa-icone.svg" width="140"><small>novo</small></div>
+  </div>
+
+  <h2>Escala</h2>
+  <p class="sub">Até 32 px usa a versão simplificada (sem a 2ª fileira de penas e sem sombra).</p>
+  <div class="grade">
+    <div class="card"><img src="web/favicon-16.png" width="16"><small>16</small></div>
+    <div class="card"><img src="web/favicon-32.png" width="32"><small>32</small></div>
+    <div class="card"><img src="web/favicon-48.png" width="48"><small>48</small></div>
+    <div class="card"><img src="desktop/conversa-64.png" width="64"><small>64</small></div>
+    <div class="card"><img src="desktop/conversa-128.png" width="128"><small>128</small></div>
+    <div class="card"><img src="desktop/conversa-256.png" width="256"><small>256</small></div>
+  </div>
+  <div class="grade" style="margin-top:16px">
+    <div class="card escuro"><img src="web/favicon-16.png" width="16"><small>16</small></div>
+    <div class="card escuro"><img src="web/favicon-32.png" width="32"><small>32</small></div>
+    <div class="card escuro"><img src="web/favicon-48.png" width="48"><small>48</small></div>
+    <div class="card escuro"><img src="desktop/conversa-64.png" width="64"><small>64</small></div>
+    <div class="card escuro"><img src="desktop/conversa-128.png" width="128"><small>no fundo escuro</small></div>
+  </div>
+
+  <h2>Web e favicon</h2>
+  <p class="sub"><code>favicon.svg</code>, <code>favicon.ico</code> (16/32/48), <code>apple-touch-icon.png</code>, ícones do PWA 192/512 e <code>maskable</code>.</p>
+  <div class="grade">
+    <div class="card"><div class="barra"><div class="aba"><img src="web/favicon-16.png" width="16"> Conversa <span style="margin-left:auto;color:#999">✕</span></div></div><small>aba do navegador</small></div>
+    <div class="card"><img src="web/icon-192.png" width="96"><small>icon-192 / 512</small></div>
+    <div class="card circ"><img src="web/icon-maskable-192.png" width="96"><small>maskable (círculo)</small></div>
+    <div class="card squir"><img src="web/icon-maskable-192.png" width="96"><small>maskable (squircle)</small></div>
+    <div class="card ios"><img src="web/apple-touch-icon.png" width="96"><small>apple-touch-icon 180</small></div>
+  </div>
+
+  <h2>iOS</h2>
+  <p class="sub">Quadrado cheio sem transparência (o sistema arredonda). <code>AppIcon-1024.png</code> e os tamanhos antigos.</p>
+  <div class="grade">
+    <div class="card ios"><img src="ios/AppIcon-1024.png" width="160"><small>1024 com a máscara do iOS</small></div>
+    <div class="card"><img src="ios/AppIcon-1024.png" width="160"><small>arquivo (sem cantos)</small></div>
+    <div class="card"><div class="tela ios"><div class="x"></div><img src="ios/AppIcon-180.png" style="border-radius:22.5%"><div class="x"></div><div class="x"></div><div class="x"></div><div class="x"></div><div class="x"></div><div class="x"></div></div><small>na tela inicial</small></div>
+  </div>
+
+  <h2>Android</h2>
+  <p class="sub">Adaptativo (fundo + frente + monocromático), <code>ic_launcher</code>/<code>ic_launcher_round</code> legados e o 512 da Play Store.</p>
+  <div class="grade">
+    <div class="card"><img src="android/mipmap-xxxhdpi/ic_launcher_background.png" width="120"><small>fundo 108dp</small></div>
+    <div class="card" style="background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0/16px 16px"><img src="android/mipmap-xxxhdpi/ic_launcher_foreground.png" width="120"><small>frente 108dp</small></div>
+    <div class="card"><img src="android/mipmap-xxxhdpi/ic_launcher_monochrome.png" width="120"><small>monocromático</small></div>
+    <div class="card circ"><div style="position:relative;width:120px;height:120px;border-radius:50%;overflow:hidden"><img src="android/mipmap-xxxhdpi/ic_launcher_background.png" style="position:absolute;inset:-17%;width:134%;border-radius:0"><img src="android/mipmap-xxxhdpi/ic_launcher_foreground.png" style="position:absolute;inset:-17%;width:134%;border-radius:0"></div><small>adaptativo (círculo)</small></div>
+    <div class="card"><div style="position:relative;width:120px;height:120px;border-radius:32%;overflow:hidden"><img src="android/mipmap-xxxhdpi/ic_launcher_background.png" style="position:absolute;inset:-17%;width:134%"><img src="android/mipmap-xxxhdpi/ic_launcher_foreground.png" style="position:absolute;inset:-17%;width:134%"></div><small>adaptativo (squircle)</small></div>
+    <div class="card"><div class="tema"><img src="android/mipmap-xxxhdpi/ic_launcher_monochrome.png" style="width:70px;height:70px;margin:-12px"></div><small>ícone temático</small></div>
+    <div class="card"><img src="android/mipmap-xxxhdpi/ic_launcher_round.png" width="96"><small>ic_launcher_round</small></div>
+    <div class="card"><div class="tela android"><div class="x"></div><div class="x"></div><img src="android/mipmap-xxxhdpi/ic_launcher_round.png"><div class="x"></div><div class="x"></div><div class="x"></div><div class="x"></div><div class="x"></div></div><small>na tela inicial</small></div>
+  </div>
+
+  <h2>Windows</h2>
+  <p class="sub"><code>conversa.ico</code> com 16, 20, 24, 32, 40, 48, 64, 96, 128 e 256; tiles para MSIX (<code>Square44x44</code>, 71, 150, 310, <code>StoreLogo</code>).</p>
+  <div class="grade">
+    <div class="card escuro"><div class="taskbar"><div class="x"></div><div class="x"></div><img src="desktop/conversa-64.png"><div class="x"></div></div><small>barra de tarefas</small></div>
+    <div class="card"><img src="windows/Square44x44Logo.png" width="44"><small>44</small></div>
+    <div class="card"><img src="windows/Square71x71Logo.png" width="71"><small>71</small></div>
+    <div class="card"><img src="windows/Square150x150Logo.png" width="150"><small>150</small></div>
+  </div>
+
+  <h2 style="margin-top:64px;font-size:24px">Alternativa: só a cabeça (close)</h2>
+  <p class="sub">Versão minimalista: só a cabeça e o bico, sem pescoço, no fundo azul-escuro do balão. Em <code>alternativa-cabeca/</code>.</p>
+  <section class="hero">
+    <img src="alternativa-cabeca/conversa-cabeca.svg" alt="Cabeça">
+    <img src="alternativa-cabeca/conversa-cabeca-sem-fundo.svg" alt="Cabeça sem fundo" style="background:#fff;border-radius:24px;border:1px solid var(--borda)">
+    <img src="conversa-icone.svg" alt="Completo" style="width:160px;height:160px;opacity:.9">
+  </section>
+  <p class="sub">Cabeça · sem fundo · (o completo, para comparar)</p>
+  <div class="grade">
+    <div class="card"><div style="width:280px;height:210px;overflow:hidden"><img src="conversa-papagaio.svg" style="width:420px;margin:-20px 0 0 -110px"></div><small>cabeça do papagaio completo</small></div>
+    <div class="card"><div style="width:280px;height:210px;overflow:hidden;border-radius:12px"><img src="alternativa-cabeca/png/conversa-cabeca-1024.png" style="width:300px;margin:-30px 0 0 -10px"></div><small>close: o mesmo desenho, ampliado e sem a asa</small></div>
+  </div>
+
+  <h2>Cabeça — escala</h2>
+  <div class="grade">
+    <div class="card"><img src="alternativa-cabeca/web/favicon-16.png" width="16"><small>16</small></div>
+    <div class="card"><img src="alternativa-cabeca/web/favicon-32.png" width="32"><small>32</small></div>
+    <div class="card"><img src="alternativa-cabeca/web/favicon-48.png" width="48"><small>48</small></div>
+    <div class="card"><img src="alternativa-cabeca/desktop/conversa-cabeca-64.png" width="64"><small>64</small></div>
+    <div class="card"><img src="alternativa-cabeca/desktop/conversa-cabeca-128.png" width="128"><small>128</small></div>
+    <div class="card escuro"><img src="alternativa-cabeca/web/favicon-16.png" width="16"><small>16</small></div>
+    <div class="card escuro"><img src="alternativa-cabeca/web/favicon-32.png" width="32"><small>32</small></div>
+    <div class="card escuro"><img src="alternativa-cabeca/desktop/conversa-cabeca-64.png" width="64"><small>64</small></div>
+  </div>
+
+  <h2>Cabeça — barra de tarefas e favicon</h2>
+  <div class="grade">
+    <div class="card escuro"><div class="taskbar"><div class="x"></div><div class="x"></div><img src="alternativa-cabeca/desktop/conversa-cabeca-64.png"><div class="x"></div></div><small>barra de tarefas (escura)</small></div>
+    <div class="card"><div class="taskbar" style="background:#e9edf2"><div class="x" style="background:#cfd5dd"></div><img src="alternativa-cabeca/desktop/conversa-cabeca-64.png"><div class="x" style="background:#cfd5dd"></div></div><small>barra de tarefas (clara)</small></div>
+    <div class="card"><div class="barra"><div class="aba"><img src="alternativa-cabeca/web/favicon-16.png" width="16"> Conversa <span style="margin-left:auto;color:#999">✕</span></div></div><small>aba do navegador</small></div>
+    <div class="card circ"><img src="alternativa-cabeca/web/icon-maskable-192.png" width="96"><small>maskable</small></div>
+  </div>
+
+  <h2>Cabeça — Android e iOS</h2>
+  <div class="grade">
+    <div class="card circ"><div style="position:relative;width:120px;height:120px;border-radius:50%;overflow:hidden"><img src="alternativa-cabeca/android/mipmap-xxxhdpi/ic_launcher_background.png" style="position:absolute;inset:-17%;width:134%;border-radius:0"><img src="alternativa-cabeca/android/mipmap-xxxhdpi/ic_launcher_foreground.png" style="position:absolute;inset:-17%;width:134%;border-radius:0"></div><small>adaptativo (círculo)</small></div>
+    <div class="card"><div style="position:relative;width:120px;height:120px;border-radius:32%;overflow:hidden"><img src="alternativa-cabeca/android/mipmap-xxxhdpi/ic_launcher_background.png" style="position:absolute;inset:-17%;width:134%"><img src="alternativa-cabeca/android/mipmap-xxxhdpi/ic_launcher_foreground.png" style="position:absolute;inset:-17%;width:134%"></div><small>adaptativo (squircle)</small></div>
+    <div class="card"><img src="alternativa-cabeca/android/mipmap-xxxhdpi/ic_launcher_monochrome.png" width="120"><small>monocromático</small></div>
+    <div class="card"><img src="alternativa-cabeca/android/mipmap-xxxhdpi/ic_launcher_round.png" width="96"><small>ic_launcher_round</small></div>
+    <div class="card ios"><img src="alternativa-cabeca/ios/AppIcon-1024.png" width="120"><small>iOS (máscara)</small></div>
+    <div class="card"><div class="tela ios"><div class="x"></div><img src="alternativa-cabeca/ios/AppIcon-180.png" style="border-radius:22.5%"><div class="x"></div><div class="x"></div><div class="x"></div><div class="x"></div><div class="x"></div><div class="x"></div></div><small>iOS na tela inicial</small></div>
+    <div class="card"><div class="tela android"><div class="x"></div><div class="x"></div><img src="alternativa-cabeca/android/mipmap-xxxhdpi/ic_launcher_round.png"><div class="x"></div><div class="x"></div><div class="x"></div><div class="x"></div><div class="x"></div></div><small>Android na tela inicial</small></div>
+  </div>
+
+  <h2>Paleta</h2>
+  <div class="cores">
+    <div class="cor"><div style="background:linear-gradient(#2BB8F7,#0A4FA8)"></div>Fundo<br>#2BB8F7 → #0A4FA8</div>
+    <div class="cor"><div style="background:linear-gradient(#143A61,#071A2F)"></div>Balão<br>#143A61 → #071A2F</div>
+    <div class="cor"><div style="background:linear-gradient(#45BEF8,#1C8FE0)"></div>Corpo<br>#45BEF8 → #1C8FE0</div>
+    <div class="cor"><div style="background:linear-gradient(#1478D6,#0757AD)"></div>Asa<br>#1478D6 → #0757AD</div>
+    <div class="cor"><div style="background:linear-gradient(#fff,#C7D5E3)"></div>Bico<br>#FFFFFF → #C7D5E3</div>
+    <div class="cor"><div style="background:#0A1E35"></div>Olho<br>#0A1E35</div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Conversa — artboard das animações</title>
+<link rel="icon" href="../web/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#F4F7FB; --card:#fff; --txt:#0A1E35; --sub:#5B6B7D; --borda:#E1E8F0; --azul:#1C8FE0; }
+  * { box-sizing:border-box }
+  body { margin:0; font:15px/1.5 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--txt) }
+  main { max-width:1180px; margin:0 auto; padding:40px 24px 80px }
+  h1 { font-size:28px; margin:0 0 4px } h2 { font-size:22px; margin:56px 0 4px } h3 { font-size:16px; margin:28px 0 8px }
+  p.sub { color:var(--sub); margin:0 0 16px; max-width:820px }
+  .palco { display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start }
+  .previa { background:var(--card); border:1px solid var(--borda); border-radius:16px; padding:20px; width:380px }
+  .previa .tela { width:340px; height:340px; border-radius:14px; display:grid; place-items:center }
+  .previa .tela.splash { background:#0A4FA8 } .previa .tela.neutra { background:#EEF2F7 }
+  .previa svg { width:260px; height:260px; overflow:visible }
+  .controles { display:flex; gap:10px; align-items:center; margin-top:14px }
+  .controles button { border:1px solid var(--borda); background:#fff; border-radius:8px; padding:6px 12px; font:inherit; cursor:pointer }
+  .controles input[type=range] { flex:1 }
+  .tempo { font-variant-numeric:tabular-nums; color:var(--sub); width:58px; text-align:right; font-size:13px }
+  .linha { flex:1; min-width:520px; background:var(--card); border:1px solid var(--borda); border-radius:16px; padding:20px }
+  .faixa { display:grid; grid-template-columns:130px 1fr; align-items:center; height:28px; font-size:13px }
+  .faixa .nome { color:var(--sub) }
+  .trilho { position:relative; height:16px; background:#F0F4F9; border-radius:4px }
+  .barra { position:absolute; top:2px; height:12px; border-radius:6px; background:var(--azul); opacity:.85 }
+  .barra.loop { background:#7A8CA3 }
+  .regua { position:relative; height:18px; margin-left:130px; font-size:11px; color:var(--sub) }
+  .regua span { position:absolute; transform:translateX(-50%) }
+  .cursor { position:absolute; top:0; bottom:0; width:2px; background:#E0465E; pointer-events:none }
+  .trilhos { position:relative }
+  .trilhos .cursor { left:130px }
+  .zona { position:absolute; top:0; bottom:0; background:#7A8CA314; border-left:1px dashed #7A8CA3; pointer-events:none }
+  .quadros { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px }
+  .quadro { background:var(--card); border:1px solid var(--borda); border-radius:14px; padding:12px; cursor:pointer }
+  .quadro:hover { border-color:var(--azul) }
+  .quadro .mini { border-radius:10px; height:170px; display:grid; place-items:center }
+  .quadro .mini svg { width:140px; height:140px; overflow:visible }
+  .quadro b { display:block; margin-top:8px; font-size:13px } .quadro small { color:var(--sub); font-size:12.5px; line-height:1.4; display:block }
+  .notas { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px }
+  .nota { background:var(--card); border:1px solid var(--borda); border-radius:14px; padding:16px 18px }
+  .nota h4 { margin:0 0 6px; font-size:14px } .nota p, .nota li { color:#33475b; font-size:13.5px; margin:4px 0 }
+  .nota ul { padding-left:18px; margin:6px 0 }
+  code { background:#E8EEF5; padding:1px 6px; border-radius:6px; font-size:12.5px }
+  .aviso { background:#FFF7E6; border:1px solid #F3D9A4; border-radius:12px; padding:12px 16px; color:#6A4D12; font-size:13.5px; max-width:820px }
+</style>
+</head>
+<body>
+<main>
+  <h1>Animações do ícone — artboard</h1>
+  <p class="sub">Proposta das duas animações antes de produzir o Lottie: <b>A</b>, o ícone completo, para a tela de abertura (splash) dos apps; <b>B</b>, só a cabeça, em loop. A prévia abaixo é um rascunho do movimento (tempos e curvas), desenhado com as mesmas formas do ícone. Clique num quadro para ir até ele.</p>
+  <div class="aviso">Isto ainda não é o Lottie: é o roteiro para aprovar. Depois de aprovado, cada camada vira uma camada de forma no Lottie com os mesmos tempos e curvas.</div>
+
+  <!-- ================= A ================= -->
+  <h2>A · Ícone completo — splash</h2>
+  <p class="sub">2,0 s de entrada que terminam <b>exatamente no ícone parado</b> (a passagem para o app não dá salto) e um trecho em loop de 2,4 s, opcional, para quando o app demora a abrir. Fundo da tela no azul do ícone (<code>#0A4FA8</code>); o quadrado arredondado não aparece, só o balão e o papagaio.</p>
+  <div class="palco">
+    <div class="previa">
+      <div class="tela splash"><svg id="svgA" viewBox="0 0 1024 1024"></svg></div>
+      <div class="controles"><button id="playA">⏸</button><input id="scrubA" type="range" min="0" max="4400" value="0"><span class="tempo" id="tA">0,00 s</span></div>
+      <div class="controles"><label style="font-size:13px;color:var(--sub)"><input type="checkbox" id="loopA" checked> repetir o loop depois da entrada</label></div>
+    </div>
+    <div class="linha">
+      <div class="regua" id="reguaA"></div>
+      <div class="trilhos" id="trilhosA"></div>
+    </div>
+  </div>
+  <h3>Quadros-chave</h3>
+  <div class="quadros" id="quadrosA"></div>
+
+  <!-- ================= B ================= -->
+  <h2>B · Só a cabeça — loop</h2>
+  <p class="sub">Loop de 2,6 s, contínuo: a cabeça inclina, pisca, "fala" e aparecem os três pontinhos de digitando no canto. Serve para carregamento, estado vazio, o bot "pensando" ou o próprio indicador de digitando. Começa e termina no ícone parado.</p>
+  <div class="palco">
+    <div class="previa">
+      <div class="tela neutra"><svg id="svgB" viewBox="0 0 1024 1024"></svg></div>
+      <div class="controles"><button id="playB">⏸</button><input id="scrubB" type="range" min="0" max="2600" value="0"><span class="tempo" id="tB">0,00 s</span></div>
+    </div>
+    <div class="linha">
+      <div class="regua" id="reguaB"></div>
+      <div class="trilhos" id="trilhosB"></div>
+    </div>
+  </div>
+  <h3>Quadros-chave</h3>
+  <div class="quadros" id="quadrosB"></div>
+
+  <!-- ================= Notas ================= -->
+  <h2>Especificação para o Lottie</h2>
+  <div class="notas">
+    <div class="nota"><h4>Formato</h4><ul>
+      <li>Lottie JSON (<code>.json</code>, e <code>.lottie</code> compactado), 512 × 512, 60 fps.</li>
+      <li>A: 264 quadros (0–120 entrada, 120–264 loop), com os marcadores <code>entrada</code> e <code>loop</code>.</li>
+      <li>B: 156 quadros, o primeiro igual ao último.</li>
+      <li>Só camadas de forma (sem imagens, sem efeitos, sem expressões), para tocar igual no lottie-web, no lottie-android e no lottie-ios. Meta: menos de 40 KB cada.</li>
+    </ul></div>
+    <div class="nota"><h4>Camadas</h4><ul>
+      <li><b>A:</b> balão · sombra · corpo · crista · rosto · olho (com o brilho) · mandíbula · bico · asa (com as duas fileiras de penas).</li>
+      <li><b>B:</b> fundo · cabeça · crista · rosto · olho · mandíbula · bico · pontinhos (3).</li>
+      <li>A crista vira duas penas (mesma cor do corpo), cada uma girando no ponto em que encosta no contorno da cabeça (assim a emenda não se mexe), com a raiz arredondada e as bordas continuando por dentro da cabeça, escondidas; a de cima vem 70 ms depois e o movimento vai até 10°. Parada, o contorno é igual ao do ícone. O bico abre nas duas partes, em dobradiças vizinhas atrás: a de baixo desce até 22°, a de cima sobe um quarto disso. A boca é o espaço entre as duas bordas (no Lottie, um caminho animado), escura e com a língua; parado, não tem área.</li>
+    </ul></div>
+    <div class="nota"><h4>Curvas</h4><ul>
+      <li>Entradas com <i>ease-out back</i> (passa um pouco e volta: o "pop").</li>
+      <li>Piscar e bico com <i>ease-in-out</i> curto (80–120 ms por fase).</li>
+      <li>Inclinação da cabeça bem suave (400 ms), para o loop não cansar.</li>
+    </ul></div>
+    <div class="nota"><h4>Splash em cada plataforma</h4><ul>
+      <li><b>Android:</b> o splash do sistema (Android 12+) só anima <code>AnimatedVectorDrawable</code>, não Lottie. Proposta: o splash do sistema mostra o ícone parado e o app abre direto numa tela com o Lottie começando do mesmo quadro (sem salto). Se preferir, a mesma animação também pode sair como AVD.</li>
+      <li><b>iOS:</b> a launch screen é estática; mesmo esquema: o ícone parado e o Lottie na primeira tela.</li>
+      <li><b>Web:</b> lottie-web (ou <code>&lt;dotlottie-player&gt;</code>) na tela de carregamento.</li>
+      <li><b>Desktop (Aylis):</b> conferir se o Aylis toca Lottie; se não, é uma pendência IR ou um GIF/APNG gerado do mesmo Lottie.</li>
+    </ul></div>
+    <div class="nota"><h4>Acessibilidade</h4><ul>
+      <li>Com "reduzir movimento" ligado no sistema, mostrar o último quadro parado.</li>
+      <li>Nada pisca mais de 3 vezes por segundo.</li>
+    </ul></div>
+  </div>
+</main>
+
+<script>
+// ---------- Formas (as mesmas do gerar.mjs) ----------
+const CORPO_SEM_CRISTA = 'M300 420 C315 330 340 270 372 232 C392 222 414 192 440 170 C520 150 620 150 680 185 C715 205 735 240 742 275 L660 470 C690 540 700 640 670 720 C630 810 520 865 390 865 L300 860 C280 700 280 560 300 420 Z'
+// a crista são duas penas; a raiz de cada uma é um lóbulo arredondado escondido dentro da cabeça
+const PENA1 = 'M372 232 C355 222 338 214 322 212 C345 204 372 202 392 206 C394 194 414 184 428 198 C442 214 424 252 386 248 C378 244 374 238 372 232 Z'
+const PENA2 = 'M440 170 C452 186 456 236 436 252 C426 260 420 250 416 240 C412 232 406 222 392 206 C378 190 352 170 338 155 C380 168 410 175 440 170 Z'
+const CABECA_SEM_CRISTA = 'M372 232 C392 222 414 192 440 170 C520 150 620 150 680 185 C715 205 735 240 742 275 L660 470 C684 510 682 548 650 566 C600 592 520 584 455 556 C390 528 340 490 322 432 C306 382 320 300 372 232 Z'
+const BARRIGA = 'M330 790 C470 820 610 770 705 650 L760 1000 L250 1000 Z'
+const BICO = 'M640 412 C632 342 672 292 738 278 C792 300 816 362 808 422 C803 470 780 506 748 526 C752 500 750 472 744 456 C720 432 680 430 640 426 Z'
+// a borda onde as duas partes do bico se encostam (a mesma curva no BICO e na MANDIBULA)
+const ARESTA = [[640, 426], [680, 430], [720, 432], [744, 456]]
+// dobradiças: a parte de cima gira em (650, 410), a de baixo em (646, 432)
+const SUP = [650, 410], INF = [646, 432]
+function gira(pts, g, [cx, cy]) {
+  const r = (g * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r)
+  return pts.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c])
+}
+const pt = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`
+// a boca é o espaço entre a borda da parte de cima e a da de baixo, já giradas: parado, não tem área
+function boca(abre) {
+  const a = gira(ARESTA, -abre * 0.25, SUP), b = gira(ARESTA, abre, INF)
+  return `M${pt(a[0])} C${pt(a[1])} ${pt(a[2])} ${pt(a[3])} L${pt(b[3])} C${pt(b[2])} ${pt(b[1])} ${pt(b[0])} Z`
+}
+const MANDIBULA = 'M640 426 C680 430 720 432 744 456 C734 482 700 492 662 494 C646 472 640 448 640 426 Z'
+const ASA = 'M260 500 C300 440 370 420 430 425 C500 432 535 490 528 560 C520 680 440 800 300 880 C250 905 200 915 168 912 C190 820 205 700 230 580 C238 545 248 520 260 500 Z'
+const PENAS1 = 'M120 712 Q225 740 265 640 Q300 702 360 580 Q412 640 472 520 L620 500 L620 1000 L80 1000 Z'
+const PENAS2 = 'M120 832 Q220 852 255 762 Q296 816 352 702 Q404 760 462 648 L620 630 L620 1000 L80 1000 Z'
+const BALAO = 'M820.0 673.2 A330 330 0 1 0 672.9 780.1 Q732.9 801.4 896.6 826.4 Q830.0 763.2 820.0 673.2 Z'
+
+const DEFS = (p) => `<defs>
+  <linearGradient id="${p}fundo" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#16406B"/><stop offset="1" stop-color="#06172A"/></linearGradient>
+  <radialGradient id="${p}brilho" cx="0.42" cy="0.45" r="0.6"><stop offset="0" stop-color="#2BB8F7" stop-opacity=".28"/><stop offset="1" stop-color="#2BB8F7" stop-opacity="0"/></radialGradient>
+  <linearGradient id="${p}balao" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#143A61"/><stop offset="1" stop-color="#071A2F"/></linearGradient>
+  <linearGradient id="${p}corpo" gradientUnits="userSpaceOnUse" x1="0" y1="155" x2="0" y2="865"><stop offset="0" stop-color="#45BEF8"/><stop offset="1" stop-color="#1C8FE0"/></linearGradient>
+  <linearGradient id="${p}corpoH" gradientUnits="userSpaceOnUse" x1="0" y1="155" x2="0" y2="592"><stop offset="0" stop-color="#45BEF8"/><stop offset="1" stop-color="#1C8FE0"/></linearGradient>
+  <linearGradient id="${p}asa" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#1478D6"/><stop offset="1" stop-color="#0757AD"/></linearGradient>
+  <linearGradient id="${p}bico" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C7D5E3"/></linearGradient>
+  <clipPath id="${p}clipAsa"><path d="${ASA}"/></clipPath>
+  <clipPath id="${p}clipCorpo"><path d="${CORPO_SEM_CRISTA}"/></clipPath>
+  <filter id="${p}sombra" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#021024" flood-opacity=".45"/></filter>
+</defs>`
+
+const rot = (g, x, y) => `rotate(${g.toFixed(2)} ${x} ${y})`
+const esc = (s, x, y, sy = s) => `translate(${x} ${y}) scale(${s.toFixed(3)} ${sy.toFixed(3)}) translate(${-x} ${-y})`
+
+function rosto(p, e) {
+  return `
+    <ellipse cx="578" cy="350" rx="90" ry="108" transform="rotate(-14 578 350)" fill="#FFFFFF"/>
+    <g transform="${esc(1, 584, 318, Math.max(e.olho, 0.06))}">
+      <circle cx="584" cy="318" r="42" fill="#0A1E35"/>
+      <circle cx="598" cy="300" r="12" fill="#FFFFFF" opacity="${e.olho > 0.5 ? 1 : 0}"/>
+    </g>
+    ${e.boca > 0.3 ? `<clipPath id="${p}boca"><path d="${boca(e.boca)}"/></clipPath>
+    <path d="${boca(e.boca)}" fill="#0A1E35"/>
+    <ellipse cx="702" cy="440" rx="34" ry="13" transform="${rot(e.boca, 646, 432)} rotate(12 702 440)" fill="#E8798F" clip-path="url(#${p}boca)"/>` : ''}
+    <path d="${MANDIBULA}" fill="#2A4D72" transform="${rot(e.boca, 646, 432)}"/>
+    <path d="${BICO}" fill="url(#${p}bico)" transform="${rot(-e.boca * 0.25, 650, 410)}"/>`
+}
+
+// ---------- A: ícone completo ----------
+function desenhaA(e, p = 'a') {
+  return DEFS(p) + `
+  <g transform="translate(464 502) translate(-512 -512)">
+    <g transform="${esc(e.balao, 560, 470)}" opacity="${Math.min(1, e.balao * 2).toFixed(2)}">
+      <path d="${BALAO}" fill="url(#${p}balao)"/>
+    </g>
+    <g transform="translate(118 96) scale(0.8)">
+      <g transform="translate(0 ${e.sobe.toFixed(1)}) ${esc(e.papagaio, 470, 860)}" opacity="${e.opac.toFixed(2)}">
+        <g filter="${e.sombra > 0.02 ? `url(#${p}sombra)` : ''}">
+          <g transform="${rot(e.cabeca, 560, 600)}">
+            <path d="${CORPO_SEM_CRISTA}" fill="url(#${p}corpo)"/>
+            <path d="${PENA2}" fill="url(#${p}corpo)" transform="${rot(e.crista2, 440, 170)}"/>
+            <path d="${PENA1}" fill="url(#${p}corpo)" transform="${rot(e.crista, 372, 232)}"/>
+            <path d="${BARRIGA}" fill="#1580D2" clip-path="url(#${p}clipCorpo)" opacity=".55"/>
+            ${rosto(p, e)}
+          </g>
+          <g transform="${rot(e.asa, 450, 450)}">
+            <path d="${ASA}" fill="url(#${p}asa)"/>
+            <path d="${PENAS1}" fill="#0A64C0" clip-path="url(#${p}clipAsa)"/>
+            <path d="${PENAS2}" fill="#054A98" clip-path="url(#${p}clipAsa)"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>`
+}
+
+// ---------- B: só a cabeça ----------
+function desenhaB(e, p = 'b') {
+  const ponto = (x, o, dy) => `<circle cx="${x}" cy="${(872 + dy).toFixed(1)}" r="26" fill="#45BEF8" opacity="${o.toFixed(2)}"/>`
+  return DEFS(p) + `
+  <rect width="1024" height="1024" rx="230" fill="url(#${p}fundo)"/>
+  <rect width="1024" height="1024" rx="230" fill="url(#${p}brilho)"/>
+  <g transform="translate(506 512) scale(0.8) translate(-512 -512)">
+    <g transform="translate(512 512) scale(1.8) translate(-565 -374)">
+      <g transform="${rot(e.cabeca, 520, 470)}">
+        <path d="${CABECA_SEM_CRISTA}" fill="url(#${p}corpoH)"/>
+        <path d="${PENA2}" fill="url(#${p}corpoH)" transform="${rot(e.crista2, 440, 170)}"/>
+        <path d="${PENA1}" fill="url(#${p}corpoH)" transform="${rot(e.crista, 372, 232)}"/>
+        ${rosto(p, e)}
+      </g>
+    </g>
+  </g>
+  ${ponto(780, e.p1, e.d1)}${ponto(850, e.p2, e.d2)}${ponto(920, e.p3, e.d3)}`
+}
+
+// ---------- Linha do tempo (ms) ----------
+const back = (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2) }
+const inOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
+const lin = (t) => t
+function valor(chaves, t) {
+  if (t <= chaves[0][0]) return chaves[0][1]
+  for (let i = 1; i < chaves.length; i++) {
+    const [t1, v1, curva = inOut] = chaves[i]
+    const [t0, v0] = chaves[i - 1]
+    if (t <= t1) return v0 + (v1 - v0) * curva((t - t0) / (t1 - t0))
+  }
+  return chaves[chaves.length - 1][1]
+}
+
+const piscar = (t) => [[t, 1], [t + 80, 0.08], [t + 180, 1]]
+const falar = (t) => [[t, 0], [t + 120, 22], [t + 240, 0], [t + 360, 17], [t + 480, 0]]
+const sacudir = (t) => [[t, 0], [t + 110, 10], [t + 260, -4], [t + 380, 0]]
+// a pena de cima vem 70 ms depois da de baixo
+const atrasar = (k, ms) => k.map(([t, v, c]) => [t + ms, v, c])
+
+const A = {
+  duracao: 4400, entrada: 2000,
+  trilhas: {
+    balao:    { nome: 'Balão (pop)',       k: [[0, 0], [450, 1, back]] },
+    papagaio: { nome: 'Papagaio (sobe)',   k: [[250, 0.55], [720, 1, back]] },
+    sobe:     { nome: '',                  k: [[250, 90], [720, 0, back]], oculta: true },
+    opac:     { nome: '',                  k: [[250, 0], [450, 1, lin]], oculta: true },
+    sombra:   { nome: 'Sombra',            k: [[600, 0], [900, 1]] },
+    asa:      { nome: 'Asa (abre)',        k: [[650, -22], [950, 8], [1150, 0]] },
+    crista:   { nome: 'Crista (sacode)',   k: [...sacudir(950), ...sacudir(3700).map(([t, v]) => [t, v * 0.7])] },
+    crista2:  { nome: '', k: atrasar([...sacudir(950), ...sacudir(3700).map(([t, v]) => [t, v * 0.7])], 70), oculta: true },
+    olho:     { nome: 'Olho (pisca)',      k: [...piscar(1250), ...piscar(3000)] },
+    boca:     { nome: 'Bico (fala)',       k: falar(1450) },
+    cabeca:   { nome: 'Cabeça (inclina)',  k: [[2200, 0], [2600, -4], [3400, -4], [3800, 0]] },
+  },
+  quadros: [
+    [0, 'Tela vazia', 'Só o azul do splash.'],
+    [220, 'Balão abrindo', 'O balão cresce do centro, passando um pouco do tamanho e voltando (pop).'],
+    [450, 'Papagaio entrando', 'Ele sobe de dentro do balão e cresce, também com o pop.'],
+    [800, 'Asa abrindo', 'A asa abre de trás para a frente; a sombra aparece.'],
+    [1050, 'Crista', 'A crista sacode uma vez, como quem chega.'],
+    [1330, 'Piscada', 'Pisca uma vez.'],
+    [1550, 'Fala', 'O bico abre e fecha duas vezes: é o Conversa.'],
+    [2000, 'Fim da entrada = ícone', 'Igual ao ícone do app: a troca para o app não dá salto.'],
+    [3000, 'Loop (opcional)', 'Se o app ainda não abriu: inclina a cabeça, pisca e sacode a crista, devagar.'],
+  ],
+}
+
+const B = {
+  duracao: 2600,
+  trilhas: {
+    cabeca: { nome: 'Cabeça (inclina)', k: [[0, 0], [350, -5], [1900, -5], [2300, 0]] },
+    olho:   { nome: 'Olho (pisca)',     k: piscar(520) },
+    boca:   { nome: 'Bico (fala)',      k: falar(850) },
+    p1:     { nome: 'Pontinhos',        k: [[900, 0], [1000, 1], [2000, 1], [2200, 0]] },
+    p2:     { nome: '',                 k: [[1050, 0], [1150, 1], [2050, 1], [2250, 0]], oculta: true },
+    p3:     { nome: '',                 k: [[1200, 0], [1300, 1], [2100, 1], [2300, 0]], oculta: true },
+    d1:     { nome: '', k: [[1000, 0], [1150, -24], [1300, 0], [1450, -24], [1600, 0]], oculta: true },
+    d2:     { nome: '', k: [[1150, 0], [1300, -24], [1450, 0], [1600, -24], [1750, 0]], oculta: true },
+    d3:     { nome: '', k: [[1300, 0], [1450, -24], [1600, 0], [1750, -24], [1900, 0]], oculta: true },
+    crista: { nome: 'Crista (sacode)',  k: sacudir(1650) },
+    crista2: { nome: '', k: atrasar(sacudir(1650), 70), oculta: true },
+  },
+  quadros: [
+    [0, 'Parado', 'Começa igual ao ícone.'],
+    [350, 'Inclina', 'A cabeça inclina um pouco, curiosa.'],
+    [600, 'Piscada', 'Pisca uma vez.'],
+    [950, 'Fala', 'O bico abre e aparece o primeiro pontinho.'],
+    [1350, 'Digitando…', 'Os três pontinhos aparecem em sequência e pulam, como o indicador de digitando.'],
+    [1750, 'Crista', 'A crista sacode.'],
+    [2300, 'Volta', 'Os pontinhos somem e a cabeça volta ao lugar: emenda com o começo.'],
+  ],
+}
+
+function estado(anim, t) {
+  const e = {}
+  for (const [chave, trilha] of Object.entries(anim.trilhas)) e[chave] = valor(trilha.k, t)
+  return e
+}
+const padrao = { balao: 1, papagaio: 1, sobe: 0, opac: 1, sombra: 1, asa: 0, crista: 0, crista2: 0, olho: 1, boca: 0, cabeca: 0, p1: 0, p2: 0, p3: 0, d1: 0, d2: 0, d3: 0 }
+
+// ---------- Montagem da página ----------
+function montar(id, anim, desenha, fundoMini) {
+  const svg = document.getElementById('svg' + id)
+  const scrub = document.getElementById('scrub' + id)
+  const tempo = document.getElementById('t' + id)
+  const botao = document.getElementById('play' + id)
+  const loopA = document.getElementById('loopA')
+  const regua = document.getElementById('regua' + id)
+  const trilhos = document.getElementById('trilhos' + id)
+  const pct = (t) => (t / anim.duracao) * 100
+
+  for (let s = 0; s <= anim.duracao / 1000; s += 0.5) regua.innerHTML += `<span style="left:${pct(s * 1000)}%">${String(s).replace('.', ',')}s</span>`
+  if (anim.entrada) trilhos.innerHTML += `<div class="zona" style="left:calc(130px + (100% - 130px) * ${anim.entrada / anim.duracao});right:0"></div>`
+  for (const trilha of Object.values(anim.trilhas)) {
+    if (trilha.oculta) continue
+    const ks = trilha.k
+    // agrupa as chaves em blocos de movimento (intervalos com variação)
+    let blocos = [], ini = null
+    for (let i = 1; i < ks.length; i++) {
+      if (ks[i][1] !== ks[i - 1][1]) { if (ini === null) ini = ks[i - 1][0]; if (i === ks.length - 1 || ks[i + 1][0] - ks[i][0] > 300 || ks[i + 1][1] === ks[i][1]) { blocos.push([ini, ks[i][0]]); ini = null } }
+    }
+    const barras = blocos.map(([a, b]) => `<div class="barra ${anim.entrada && a >= anim.entrada ? 'loop' : ''}" style="left:${pct(a)}%;width:${Math.max(pct(b - a), 0.8)}%"></div>`).join('')
+    trilhos.innerHTML += `<div class="faixa"><span class="nome">${trilha.nome}</span><div class="trilho">${barras}</div></div>`
+  }
+  trilhos.innerHTML += `<div class="cursor" id="cursor${id}"></div>`
+  const cursor = document.getElementById('cursor' + id)
+
+  const quadros = document.getElementById('quadros' + id)
+  for (const [t, titulo, texto] of anim.quadros) {
+    const el = document.createElement('div')
+    el.className = 'quadro'
+    el.innerHTML = `<div class="mini" style="background:${fundoMini}"><svg viewBox="0 0 1024 1024">${desenha({ ...padrao, ...estado(anim, t) }, id + t)}</svg></div><b>${(t / 1000).toFixed(2).replace('.', ',')} s · ${titulo}</b><small>${texto}</small>`
+    el.onclick = () => { tocando = false; botao.textContent = '▶'; agora = t; desenhar() }
+    quadros.appendChild(el)
+  }
+
+  let tocando = true, agora = 0, antes = performance.now()
+  function desenhar() {
+    svg.innerHTML = desenha({ ...padrao, ...estado(anim, agora) }, id)
+    scrub.value = agora
+    tempo.textContent = (agora / 1000).toFixed(2).replace('.', ',') + ' s'
+    cursor.style.left = `calc(130px + (100% - 130px) * ${agora / anim.duracao})`
+  }
+  function quadro(ts) {
+    if (tocando) {
+      agora += ts - antes
+      if (agora >= anim.duracao) agora = anim.entrada && loopA?.checked ? anim.entrada + ((agora - anim.entrada) % (anim.duracao - anim.entrada)) : anim.entrada ? anim.duracao : agora % anim.duracao
+      if (anim.entrada && !loopA?.checked && agora >= anim.entrada) agora = anim.entrada
+      desenhar()
+    }
+    antes = ts
+    requestAnimationFrame(quadro)
+  }
+  botao.onclick = () => { tocando = !tocando; botao.textContent = tocando ? '⏸' : '▶'; if (tocando && anim.entrada && agora >= anim.duracao - 1) agora = 0 }
+  scrub.oninput = () => { tocando = false; botao.textContent = '▶'; agora = +scrub.value; desenhar() }
+  svg.onclick = () => { agora = 0; tocando = true; botao.textContent = '⏸' }
+  desenhar()
+  requestAnimationFrame(quadro)
+}
+
+montar('A', A, desenhaA, '#0A4FA8')
+montar('B', B, desenhaB, '#EEF2F7')
+</script>
+</body>
+</html>

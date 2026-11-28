@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" >
+  <defs>
+    <linearGradient id="h-fundo" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#16406B"/><stop offset="1" stop-color="#06172A"/>
+    </linearGradient>
+    <radialGradient id="h-brilho" cx="0.42" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#2BB8F7" stop-opacity=".28"/><stop offset="1" stop-color="#2BB8F7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="h-corpo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#45BEF8"/><stop offset="1" stop-color="#1C8FE0"/>
+    </linearGradient>
+    <linearGradient id="h-bico" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C7D5E3"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#h-fundo)"/>
+  <rect width="1024" height="1024" fill="url(#h-brilho)"/>
+</svg>

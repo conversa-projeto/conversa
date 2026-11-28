@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Conversa — Lottie</title>
+<link rel="icon" href="../web/favicon.svg" type="image/svg+xml">
+<script src="vendor/lottie.min.js"></script>
+<style>
+  :root { --bg:#F4F7FB; --card:#fff; --txt:#0A1E35; --sub:#5B6B7D; --borda:#E1E8F0; }
+  * { box-sizing:border-box }
+  body { margin:0; font:15px/1.5 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--txt) }
+  main { max-width:1100px; margin:0 auto; padding:40px 24px 80px }
+  h1 { font-size:28px; margin:0 0 4px } h2 { font-size:20px; margin:0 0 4px }
+  p.sub { color:var(--sub); margin:0 0 16px; max-width:820px }
+  .grade { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; margin-top:24px }
+  .card { background:var(--card); border:1px solid var(--borda); border-radius:16px; padding:20px; width:520px }
+  .tela { width:480px; height:480px; border-radius:14px; display:grid; place-items:center }
+  .tela > div { width:360px; height:360px }
+  .controles { display:flex; gap:10px; align-items:center; margin-top:14px; font-size:13px; color:var(--sub) }
+  .controles button { border:1px solid var(--borda); background:#fff; border-radius:8px; padding:6px 12px; font:inherit; cursor:pointer; color:var(--txt) }
+  .controles input[type=range] { flex:1 }
+  .q { font-variant-numeric:tabular-nums; width:90px; text-align:right }
+  .usos { display:flex; gap:20px; align-items:center; margin-top:14px; flex-wrap:wrap }
+  .usos div { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:12px; color:var(--sub) }
+  code { background:#E8EEF5; padding:1px 6px; border-radius:6px; font-size:12.5px }
+</style>
+</head>
+<body>
+<main>
+  <h1>Animações em Lottie</h1>
+  <p class="sub">Os Lottie gerados a partir do <a href="artboard.html">artboard</a>, tocando no lottie-web. A: <code>conversa-splash.json</code> (entrada e depois o loop, pelos marcadores). B: <code>conversa-cabeca.json</code> (loop).</p>
+  <div class="grade">
+    <div class="card">
+      <h2>A · Splash</h2>
+      <div class="tela" style="background:#0A4FA8"><div id="a"></div></div>
+      <div class="controles"><button id="aRe">↺ entrada</button><button id="aPlay">⏸</button><input type="range" id="aQ" min="0" max="264" value="0"><span class="q" id="aT"></span></div>
+    </div>
+    <div class="card">
+      <h2>B · Cabeça</h2>
+      <div class="tela" style="background:#EEF2F7"><div id="b"></div></div>
+      <div class="controles"><button id="bPlay">⏸</button><input type="range" id="bQ" min="0" max="156" value="0"><span class="q" id="bT"></span></div>
+      <div class="usos">
+        <div><div id="b64" style="width:64px;height:64px"></div>64</div>
+        <div><div id="b32" style="width:32px;height:32px"></div>32</div>
+        <div style="flex-direction:row;background:#fff;border:1px solid var(--borda);border-radius:16px;padding:8px 14px;gap:8px"><div id="bDig" style="width:28px;height:28px"></div><span style="color:var(--txt)">Bot está digitando…</span></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+const carregar = (id, arq, loop = true, autoplay = true) =>
+  lottie.loadAnimation({ container: document.getElementById(id), renderer: 'svg', loop, autoplay, path: arq })
+
+function controlar(anim, pre, segmentos) {
+  const botao = document.getElementById(pre + 'Play'), barra = document.getElementById(pre + 'Q'), t = document.getElementById(pre + 'T')
+  anim.addEventListener('enterFrame', () => {
+    const q = anim.currentFrame + (anim.firstFrame ?? 0)
+    barra.value = q
+    t.textContent = `${Math.round(q)} · ${(q / 60).toFixed(2).replace('.', ',')} s`
+  })
+  botao.onclick = () => { if (anim.isPaused) { anim.play(); botao.textContent = '⏸' } else { anim.pause(); botao.textContent = '▶' } }
+  barra.oninput = () => { anim.resetSegments(true); anim.goToAndStop(+barra.value, true); botao.textContent = '▶' }
+  if (segmentos) document.getElementById(pre + 'Re').onclick = () => { segmentos(); botao.textContent = '⏸' }
+}
+
+// A: toca a entrada uma vez e depois repete só o loop (marcadores "entrada" e "loop")
+const a = carregar('a', 'conversa-splash.json', false, false)
+const splash = () => {
+  a.loop = false
+  a.playSegments([0, 120], true)
+  a.addEventListener('complete', function seguir() {
+    a.removeEventListener('complete', seguir)
+    a.loop = true
+    a.playSegments([120, 264], true)
+  })
+}
+a.addEventListener('DOMLoaded', splash)
+controlar(a, 'a', splash)
+
+const b = carregar('b', 'conversa-cabeca.json')
+controlar(b, 'b')
+carregar('b64', 'conversa-cabeca.json'); carregar('b32', 'conversa-cabeca.json'); carregar('bDig', 'conversa-cabeca.json')
+</script>
+</body>
+</html>

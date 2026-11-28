@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" >
+  <defs>
+    <linearGradient id="c-fundo" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#2BB8F7"/><stop offset="1" stop-color="#0A4FA8"/>
+    </linearGradient>
+    <linearGradient id="c-balao" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#143A61"/><stop offset="1" stop-color="#071A2F"/>
+    </linearGradient>
+    <radialGradient id="c-brilho" cx="0.3" cy="0.05" r="0.9">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".22"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#c-fundo)"/>
+  <rect width="1024" height="1024" fill="url(#c-brilho)"/>
+</svg>
